@@ -207,7 +207,7 @@ securetools/
 - **Client-Side Processing** - All data processing happens in your browser
 - **No Data Transmission** - Your data never leaves your device
 - **Local Storage** - Settings and preferences stored locally
-- **No Tracking** - No personal data collection
+- **No Tracking of Tool Input** - What you type into a tool is never uploaded; site usage analytics (Google Analytics) and ads (AdSense) are disclosed in the Privacy Policy
 
 ### Cryptographic Security
 - **Web Crypto API** - Browser-native cryptographic functions

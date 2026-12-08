@@ -1,0 +1,36 @@
+import { describe, it, expect } from 'vitest';
+import { estimateEntropy } from '../passwordStrength';
+
+describe('estimateEntropy', () => {
+  it('flags well-known passwords and keeps their entropy tiny', () => {
+    for (const pw of ['password123', 'Password1!', 'qwerty123', 'p@ssw0rd', 'Passw0rd!', 'iloveyou2', 'letmein']) {
+      const e = estimateEntropy(pw);
+      expect(e.isCommonPassword, pw).toBe(true);
+      expect(e.bits, pw).toBeLessThanOrEqual(12);
+    }
+  });
+
+  it('discounts dictionary word + year + symbol far below naive charset entropy', () => {
+    const e = estimateEntropy('Sunshine2024!');
+    expect(e.hasDictionaryWord).toBe(true);
+    expect(e.hasYear).toBe(true);
+    expect(e.charsetBits).toBeGreaterThan(80);
+    expect(e.bits).toBeLessThan(40);
+  });
+
+  it('leaves random-looking passwords close to charset entropy', () => {
+    const e = estimateEntropy('Tr7!kLm9');
+    expect(e.hasDictionaryWord).toBe(false);
+    expect(e.bits).toBeGreaterThan(35);
+
+    const long = estimateEntropy('xK#9vQ!mZ2$pR7&wL4@n');
+    expect(long.bits).toBeGreaterThan(100);
+  });
+
+  it('never exceeds the naive charset entropy', () => {
+    for (const pw of ['a', 'aaaaaaa', 'abcdef', 'Zebra#91', 'correcthorsebatterystaple']) {
+      const e = estimateEntropy(pw);
+      expect(e.bits).toBeLessThanOrEqual(e.charsetBits + 1e-9);
+    }
+  });
+});

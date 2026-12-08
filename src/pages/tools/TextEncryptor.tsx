@@ -96,10 +96,19 @@ export default function TextEncryptor() {
   }, []);
 
   const decryptAES = useCallback(async (encryptedText: string, password: string) => {
+    const decoder = new TextDecoder();
+    let combined: Uint8Array;
     try {
-      const decoder = new TextDecoder();
-      const combined = Uint8Array.from(atob(encryptedText), c => c.charCodeAt(0));
-      
+      combined = Uint8Array.from(atob(encryptedText.trim()), c => c.charCodeAt(0));
+    } catch {
+      throw new Error('Decryption failed: the input is not valid encrypted data (expected Base64 output from this tool).');
+    }
+    // 12-byte IV + at least a 16-byte AES-GCM authentication tag
+    if (combined.length < 28) {
+      throw new Error('Decryption failed: the input is too short to be data encrypted by this tool.');
+    }
+
+    try {
       // Extract IV and encrypted data
       const iv = combined.slice(0, 12);
       const encrypted = combined.slice(12);
@@ -135,6 +144,10 @@ export default function TextEncryptor() {
       
       return decoder.decode(decrypted);
     } catch (err) {
+      // AES-GCM authentication failure surfaces as an OperationError with no message.
+      if ((err as Error)?.name === 'OperationError' || !(err as Error)?.message) {
+        throw new Error('Decryption failed: wrong passphrase, or the encrypted data was altered or corrupted.');
+      }
       throw new Error('Decryption failed: ' + (err as Error).message);
     }
   }, []);
@@ -230,7 +243,9 @@ export default function TextEncryptor() {
         description: 'Text has been encrypted successfully',
       });
     } catch (err) {
-      setError((err as Error).message);
+      // Never leave a previous result on screen next to an error.
+      setOutputText('');
+      setError((err as Error).message || 'Operation failed.');
     } finally {
       setIsProcessing(false);
     }
@@ -276,7 +291,9 @@ export default function TextEncryptor() {
         description: 'Text has been decrypted successfully',
       });
     } catch (err) {
-      setError((err as Error).message);
+      // Never leave a previous result on screen next to an error.
+      setOutputText('');
+      setError((err as Error).message || 'Operation failed.');
     } finally {
       setIsProcessing(false);
     }

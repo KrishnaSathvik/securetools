@@ -1,3 +1,4 @@
+import { buildPasswordCharset, randomString } from '@/lib/secureRandom';
 import { useState, useEffect } from 'react';
 import { ToolLayout } from '@/components/layouts/ToolLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -79,12 +80,9 @@ const PasswordGenerator = () => {
     localStorage.setItem('passwordHistory', JSON.stringify(updated));
   };
 
-  // CSPRNG password generation
-  const generateSecurePassword = (length: number, alphabet: string): string => {
-    const array = new Uint32Array(length);
-    crypto.getRandomValues(array);
-    return Array.from(array, x => alphabet[x % alphabet.length]).join('');
-  };
+  // CSPRNG password generation (unbiased, see lib/secureRandom)
+  const generateSecurePassword = (length: number, alphabet: string): string =>
+    randomString(length, alphabet);
 
   // Entropy calculation
   const calculateEntropy = (length: number, alphabetSize: number): number => {
@@ -100,24 +98,24 @@ const PasswordGenerator = () => {
     if (seconds < 3600) return `${Math.round(seconds / 60)} minutes`;
     if (seconds < 86400) return `${Math.round(seconds / 3600)} hours`;
     if (seconds < 31536000) return `${Math.round(seconds / 86400)} days`;
-    if (seconds < 3153600000) return `${Math.round(seconds / 31536000)} years`;
-    return `${Math.round(seconds / 3153600000)} billion years`;
+    const years = seconds / 31536000;
+    if (years < 1e3) return `${Math.round(years)} years`;
+    if (years < 1e6) return `${Math.round(years / 1e3)} thousand years`;
+    if (years < 1e9) return `${Math.round(years / 1e6)} million years`;
+    if (years < 1e12) return `${Math.round(years / 1e9)} billion years`;
+    return 'Trillions of years';
   };
 
   // Generate random password
   const generatePassword = () => {
-    let charset = '';
-    if (includeUppercase) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    if (includeLowercase) charset += 'abcdefghijklmnopqrstuvwxyz';
-    if (includeNumbers) charset += '0123456789';
-    if (includeSymbols) charset += '!@#$%^&*()_+-=[]{}|;:,.<>?';
-
-    if (excludeSimilar) {
-      charset = charset.replace(/[il1Lo0O]/g, '');
-    }
-    if (excludeAmbiguous) {
-      charset = charset.replace(/[{}[\]\\|;:'",./<>?]/g, '');
-    }
+    const charset = buildPasswordCharset({
+      uppercase: includeUppercase,
+      lowercase: includeLowercase,
+      numbers: includeNumbers,
+      symbols: includeSymbols,
+      excludeSimilar,
+      excludeAmbiguous,
+    });
 
     if (charset === '') {
       toast({
@@ -358,7 +356,7 @@ const PasswordGenerator = () => {
                           checked={excludeSimilar}
                           onCheckedChange={(checked) => setExcludeSimilar(checked as boolean)}
                         />
-                        <Label htmlFor="excludeSimilar">Exclude similar characters (il1Lo0O)</Label>
+                        <Label htmlFor="excludeSimilar">Exclude similar characters (iIl1Lo0O)</Label>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Checkbox

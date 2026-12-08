@@ -10,8 +10,8 @@ import { useSEO } from '@/hooks/useSEO';
 export const PrivacyPolicy = () => {
   useSEO({
     title: 'Privacy Policy - SecureTools Security Tools | Data Protection & Privacy',
-    description: 'Learn how SecureTools protects your privacy and handles your data. All processing happens locally in your browser. No data collection, no tracking, complete privacy.',
-    keywords: 'privacy policy, data protection, privacy-focused, no tracking, local processing, browser-based security tools, GDPR compliant, user privacy, local browser encryption',
+    description: 'Learn how SecureTools protects your privacy and handles your data. Tool input is processed locally in your browser and never uploaded. Site analytics and advertising cookies are disclosed here.',
+    keywords: 'privacy policy, data protection, privacy-focused, local processing, browser-based security tools, GDPR compliant, user privacy, local browser encryption',
     canonical: 'https://www.securetools.dev/privacy',
     structuredData: {
       '@context': 'https://schema.org',

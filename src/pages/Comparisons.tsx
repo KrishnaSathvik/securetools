@@ -353,7 +353,7 @@ export const Comparisons = () => {
                 sensitive information never leaves your device, ensuring maximum privacy and security.
               </p>
               <ul className="bullet-list text-muted-foreground">
-                <li>No data collection or tracking</li>
+                <li>Tool input is never uploaded or tracked</li>
                 <li>Works completely offline</li>
                 <li>No account creation required</li>
                 <li>Your sensitive data stays on your device</li>

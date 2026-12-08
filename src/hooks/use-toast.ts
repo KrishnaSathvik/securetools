@@ -6,7 +6,14 @@ import type {
 } from "@/components/ui/toast"
 
 const TOAST_LIMIT = 1
-const TOAST_REMOVE_DELAY = 1000000
+const TOAST_REMOVE_DELAY = 1000
+/** Default on-screen time for a toast. */
+export const TOAST_DURATION = 4000
+/**
+ * Radix pauses the auto-dismiss timer while the window is blurred or hovered,
+ * which can leave a toast on screen indefinitely. Force-dismiss after this.
+ */
+const TOAST_MAX_LIFETIME = 10000
 
 type ToasterToast = ToastProps & {
   id: string
@@ -161,6 +168,8 @@ function toast({ ...props }: Toast) {
     },
   })
 
+  setTimeout(dismiss, Math.max(TOAST_MAX_LIFETIME, (props.duration ?? TOAST_DURATION) + 2000))
+
   return {
     id: id,
     dismiss,
@@ -188,4 +197,9 @@ function useToast() {
   }
 }
 
-export { useToast, toast }
+/** Dismiss every visible toast (e.g. on navigation). */
+function dismissAllToasts() {
+  dispatch({ type: "DISMISS_TOAST" })
+}
+
+export { useToast, toast, dismissAllToasts }

@@ -134,7 +134,7 @@ export const About = () => {
                 <ul className="list-disc list-inside text-muted-foreground space-y-2">
                   <li>No data uploads to servers</li>
                   <li>No account creation required</li>
-                  <li>No tracking of your data</li>
+                  <li>No tracking of what you type into tools (site analytics are disclosed in our Privacy Policy)</li>
                   <li>Works offline after first load</li>
                 </ul>
               </div>

@@ -30,12 +30,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useSEO } from '@/hooks/useSEO';
 import { buildWebApplicationSchema } from '@/lib/seo/structuredData';
 import { trackPasswordAnalysis, trackConversion } from '@/lib/analytics';
-
-const COMMON_PASSWORDS = [
-  'password', '123456', '123456789', 'qwerty', 'abc123', 'password123',
-  'admin', 'letmein', 'welcome', 'monkey', '1234567890', 'password1',
-  'qwerty123', 'dragon', 'master', 'hello', 'freedom', 'whatever'
-];
+import { COMMON_PASSWORDS, estimateEntropy } from '@/lib/passwordStrength';
 
 const KEYBOARD_PATTERNS = [
   'qwerty', 'asdfgh', 'zxcvbn', '123456', '654321',
@@ -45,7 +40,10 @@ const KEYBOARD_PATTERNS = [
 interface PasswordAnalysis {
   score: number;
   strength: 'Very Weak' | 'Weak' | 'Fair' | 'Good' | 'Strong' | 'Very Strong';
+  /** Pattern-adjusted entropy estimate (bits). */
   entropy: number;
+  /** Naive charset entropy, shown for comparison only. */
+  charsetEntropy: number;
   crackTime: string;
   issues: string[];
   suggestions: string[];
@@ -61,6 +59,8 @@ interface PasswordAnalysis {
     hasRepeated: boolean;
     hasCommonPattern: boolean;
     hasKeyboardPattern: boolean;
+    hasDictionaryWord: boolean;
+    hasYear: boolean;
   };
 }
 
@@ -84,39 +84,37 @@ export default function PasswordStrengthAnalyzer() {
     }),
   });
 
-  const calculateEntropy = useCallback((password: string): number => {
-    let charsetSize = 0;
-    
-    if (/[a-z]/.test(password)) charsetSize += 26;
-    if (/[A-Z]/.test(password)) charsetSize += 26;
-    if (/[0-9]/.test(password)) charsetSize += 10;
-    if (/[^a-zA-Z0-9]/.test(password)) charsetSize += 32; // Common symbols
-    
-    return Math.log2(Math.pow(charsetSize, password.length));
-  }, []);
-
   // Estimate crack time
   const estimateCrackTime = useCallback((entropy: number): string => {
     const guessesPerSecond = 1000000000; // 1 billion guesses per second
-    const seconds = Math.pow(2, entropy) / guessesPerSecond;
+    // On average an attacker finds the password after searching half the space.
+    const seconds = Math.pow(2, entropy - 1) / guessesPerSecond;
     
     if (seconds < 1) return 'Less than a second';
     if (seconds < 60) return `${Math.round(seconds)} seconds`;
     if (seconds < 3600) return `${Math.round(seconds / 60)} minutes`;
     if (seconds < 86400) return `${Math.round(seconds / 3600)} hours`;
     if (seconds < 31536000) return `${Math.round(seconds / 86400)} days`;
-    if (seconds < 3153600000) return `${Math.round(seconds / 31536000)} years`;
-    return `${Math.round(seconds / 3153600000)} centuries`;
+    const years = seconds / 31536000;
+    if (years < 1e3) return `${Math.round(years)} years`;
+    if (years < 1e6) return `${Math.round(years / 1e3)} thousand years`;
+    if (years < 1e9) return `${Math.round(years / 1e6)} million years`;
+    if (years < 1e12) return `${Math.round(years / 1e9)} billion years`;
+    return 'Trillions of years';
   }, []);
 
   // Check for common patterns
-  const checkPatterns = useCallback((password: string) => {
+  const checkPatterns = useCallback((password: string, estimate: ReturnType<typeof estimateEntropy>) => {
     const lowerPassword = password.toLowerCase();
     
     return {
+      hasDictionaryWord: estimate.hasDictionaryWord,
+      hasYear: estimate.hasYear,
       hasSequential: /(012|123|234|345|456|567|678|789|890|abc|bcd|cde|def|efg|fgh|ghi|hij|ijk|jkl|klm|lmn|mno|nop|opq|pqr|qrs|rst|stu|tuv|uvw|vwx|wxy|xyz)/.test(lowerPassword),
       hasRepeated: /(.)\1{2,}/.test(password),
-      hasCommonPattern: COMMON_PASSWORDS.some(common => lowerPassword.includes(common)),
+      hasCommonPattern:
+        estimate.isCommonPassword ||
+        COMMON_PASSWORDS.some(common => common.length >= 5 && lowerPassword.includes(common)),
       hasKeyboardPattern: KEYBOARD_PATTERNS.some(pattern => lowerPassword.includes(pattern))
     };
   }, []);
@@ -129,9 +127,10 @@ export default function PasswordStrengthAnalyzer() {
     const numbers = (password.match(/[0-9]/g) || []).length;
     const symbols = (password.match(/[^a-zA-Z0-9]/g) || []).length;
     
-    const entropy = calculateEntropy(password);
+    const estimate = estimateEntropy(password);
+    const entropy = estimate.bits;
     const crackTime = estimateCrackTime(entropy);
-    const patterns = checkPatterns(password);
+    const patterns = checkPatterns(password, estimate);
     
     // Calculate score (0-100)
     let score = 0;
@@ -189,6 +188,18 @@ export default function PasswordStrengthAnalyzer() {
       issues.push('Contains keyboard patterns');
       suggestions.push('Avoid keyboard patterns like qwerty');
     }
+
+    if (patterns.hasDictionaryWord && !patterns.hasCommonPattern) {
+      score -= 15;
+      issues.push('Contains a common dictionary word');
+      suggestions.push('Avoid real words and names, even with capitals or symbol swaps (e.g. @ for a)');
+    }
+
+    if (patterns.hasYear) {
+      score -= 10;
+      issues.push('Contains a year');
+      suggestions.push('Avoid years and dates — they are among the first things attackers try');
+    }
     
     // Entropy bonus
     if (entropy > 50) score += 10;
@@ -200,6 +211,14 @@ export default function PasswordStrengthAnalyzer() {
     
     // Ensure score is between 0 and 100
     score = Math.max(0, Math.min(100, score));
+
+    // A predictable password can't score well just by mixing character types:
+    // cap the score by the pattern-adjusted entropy estimate.
+    if (estimate.isCommonPassword) score = Math.min(score, 5);
+    if (entropy < 25) score = Math.min(score, 19);
+    else if (entropy < 40) score = Math.min(score, 39);
+    else if (entropy < 55) score = Math.min(score, 59);
+    else if (entropy < 70) score = Math.min(score, 79);
     
     // Determine strength level
     let strength: PasswordAnalysis['strength'];
@@ -214,6 +233,7 @@ export default function PasswordStrengthAnalyzer() {
       score,
       strength,
       entropy,
+      charsetEntropy: estimate.charsetBits,
       crackTime,
       issues,
       suggestions,
@@ -226,7 +246,7 @@ export default function PasswordStrengthAnalyzer() {
       },
       patterns
     };
-  }, [calculateEntropy, estimateCrackTime, checkPatterns]);
+  }, [estimateCrackTime, checkPatterns]);
 
   // Analyze password when it changes
   useEffect(() => {
@@ -241,16 +261,16 @@ export default function PasswordStrengthAnalyzer() {
         
         // Enhanced analytics tracking
         const risks = [];
-        if (analysisResult.hasCommonPassword) risks.push('common_password');
-        if (analysisResult.hasKeyboardPattern) risks.push('keyboard_pattern');
+        if (analysisResult.patterns.hasCommonPattern) risks.push('common_password');
+        if (analysisResult.patterns.hasKeyboardPattern) risks.push('keyboard_pattern');
         if (analysisResult.score < 50) risks.push('low_strength');
         
         const recommendations = [];
         if (password.length < 8) recommendations.push('increase_length');
-        if (analysisResult.uppercase === 0) recommendations.push('add_uppercase');
-        if (analysisResult.lowercase === 0) recommendations.push('add_lowercase');
-        if (analysisResult.numbers === 0) recommendations.push('add_numbers');
-        if (analysisResult.symbols === 0) recommendations.push('add_symbols');
+        if (analysisResult.characterCount.uppercase === 0) recommendations.push('add_uppercase');
+        if (analysisResult.characterCount.lowercase === 0) recommendations.push('add_lowercase');
+        if (analysisResult.characterCount.numbers === 0) recommendations.push('add_numbers');
+        if (analysisResult.characterCount.symbols === 0) recommendations.push('add_symbols');
         
         trackPasswordAnalysis({
           passwordLength: password.length,
@@ -422,7 +442,14 @@ export default function PasswordStrengthAnalyzer() {
                       </div>
                       <div className="flex items-center gap-1">
                         <Zap className="h-4 w-4" />
-                        <span>Entropy: {analysis.entropy.toFixed(1)} bits</span>
+                        <span
+                          title={`Naive character-set entropy would be ${analysis.charsetEntropy.toFixed(1)} bits; this estimate accounts for common passwords, words, years and patterns.`}
+                        >
+                          Estimated entropy: {analysis.entropy.toFixed(1)} bits
+                          {analysis.charsetEntropy - analysis.entropy >= 1 && (
+                            <> (pattern-adjusted from {analysis.charsetEntropy.toFixed(1)})</>
+                          )}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -507,6 +534,22 @@ export default function PasswordStrengthAnalyzer() {
                           <CheckCircle className="h-4 w-4 text-success" />
                         )}
                         <span>Keyboard patterns</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {analysis.patterns.hasDictionaryWord ? (
+                          <XCircle className="h-4 w-4 text-destructive" />
+                        ) : (
+                          <CheckCircle className="h-4 w-4 text-success" />
+                        )}
+                        <span>Dictionary words</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {analysis.patterns.hasYear ? (
+                          <XCircle className="h-4 w-4 text-destructive" />
+                        ) : (
+                          <CheckCircle className="h-4 w-4 text-success" />
+                        )}
+                        <span>Years / dates</span>
                       </div>
                     </div>
                   </CardContent>

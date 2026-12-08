@@ -31,7 +31,7 @@ const features = [
   {
     icon: <Shield className="w-5 h-5" aria-hidden />,
     title: 'Privacy first',
-    description: 'Sensitive input stays on your device — processed locally',
+    description: 'What you type into a tool stays on your device — processed locally',
   },
   {
     icon: <Clock className="w-5 h-5" aria-hidden />,
@@ -198,6 +198,14 @@ const Index = () => {
               </div>
             ))}
           </div>
+          <p className="text-center text-xs text-muted-foreground mt-6">
+            Tool input is never uploaded. The site itself uses Google Analytics and may show Google AdSense ads —
+            see our{' '}
+            <Link to="/privacy" className="underline hover:text-link">
+              Privacy Policy
+            </Link>
+            .
+          </p>
         </section>
       </main>
     </div>

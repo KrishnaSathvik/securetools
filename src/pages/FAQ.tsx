@@ -106,7 +106,7 @@ export const FAQ = () => {
         },
         {
           question: "Do you use cookies?",
-          answer: "We only use essential cookies for functionality (like remembering your theme preference) and analytics (to understand how our tools are used). We don't use tracking cookies or collect personal information."
+          answer: "Yes. We use local storage for functionality (like remembering your theme preference), Google Analytics cookies to understand how the site is used, and Google AdSense may set advertising cookies. None of these see what you type into a tool — that is processed locally and never uploaded. See our Privacy Policy for details."
         },
         {
           question: "Can I use SecureTools offline?",

@@ -1,3 +1,4 @@
+import { randomIndex, SIMILAR_CHARS } from '@/lib/secureRandom';
 import { useState, useCallback } from 'react';
 import { ToolLayout } from '@/components/layouts/ToolLayout';
 import { Button } from '@/components/ui/button';
@@ -47,8 +48,16 @@ const CHAR_SETS = {
   lowercase: 'abcdefghijklmnopqrstuvwxyz',
   numbers: '0123456789',
   symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?',
-  similar: 'il1Lo0O',
+  similar: SIMILAR_CHARS,
   ambiguous: '{}[]()/\\\'"`~,;.<>',
+};
+
+const TAB_NOUNS: Record<string, [string, string]> = {
+  strings: ['string', 'strings'],
+  uuids: ['UUID', 'UUIDs'],
+  bytes: ['byte sequence', 'byte sequences'],
+  numbers: ['number', 'numbers'],
+  floats: ['float', 'floats'],
 };
 
 export default function RandomDataGenerator() {
@@ -104,10 +113,7 @@ export default function RandomDataGenerator() {
       throw new Error('No character set available. Please enable at least one character type or provide custom characters.');
     }
 
-    const array = new Uint32Array(length);
-    crypto.getRandomValues(array);
-    
-    return Array.from(array, x => charset[x % charset.length]).join('');
+    return Array.from({ length }, () => charset[randomIndex(charset.length)]).join('');
   }, []);
 
   // Generate UUID v4
@@ -138,9 +144,7 @@ export default function RandomDataGenerator() {
 
   // Generate random integer
   const generateRandomInt = useCallback((min: number, max: number): number => {
-    const array = new Uint32Array(1);
-    crypto.getRandomValues(array);
-    return min + (array[0] % (max - min + 1));
+    return min + randomIndex(max - min + 1);
   }, []);
 
   // Generate random float
@@ -198,7 +202,7 @@ export default function RandomDataGenerator() {
       setOutput(results.join('\n'));
       toast({
         title: 'Generation successful',
-        description: `${count} ${activeTab} generated successfully`,
+        description: `${count} ${(TAB_NOUNS[activeTab] ?? [activeTab, activeTab])[count === 1 ? 0 : 1]} generated successfully`,
       });
     } catch (error) {
       toast({
@@ -280,7 +284,13 @@ export default function RandomDataGenerator() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <Tabs
+              value={activeTab}
+              onValueChange={(tab) => {
+                setActiveTab(tab);
+                setOutput('');
+              }}
+            >
               <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="strings">Strings</TabsTrigger>
                 <TabsTrigger value="uuids">UUIDs</TabsTrigger>
@@ -348,7 +358,7 @@ export default function RandomDataGenerator() {
                         checked={options.excludeSimilar}
                         onCheckedChange={(checked) => setOptions(prev => ({ ...prev, excludeSimilar: checked }))}
                       />
-                      <Label htmlFor="excludeSimilar">Exclude similar chars (il1Lo0O)</Label>
+                      <Label htmlFor="excludeSimilar">Exclude similar chars (iIl1Lo0O)</Label>
                     </div>
                     
                     <div className="flex items-center space-x-2">
