@@ -1,252 +1,218 @@
 import { ToolLayout } from '@/components/layouts/ToolLayout';
-import { CheckCircle, XCircle, Star, Zap, Shield, DollarSign, Users, Code2, Lock, Calculator, Clock } from 'lucide-react';
+import { CheckCircle, AlertTriangle, Zap, Shield, Users, Code2 } from 'lucide-react';
 import { useSEO } from '@/hooks/useSEO';
 
 /**
  * Tool Comparisons page for SecureTools
- * 
- * This page compares SecureTools with other popular security and utility tool websites.
- * Helps users understand the advantages of choosing SecureTools.
+ *
+ * Compares SecureTools with well-known alternatives. Every statement here should
+ * be a plain, checkable description of what a product does — no ratings, user
+ * counts or blanket claims about other products.
  */
+
+type ToolKey =
+  | 'passwordGenerator'
+  | 'textEncryptor'
+  | 'securityHeadersChecker'
+  | 'twoFactorAuth'
+  | 'randomDataGenerator'
+  | 'passwordStrengthAnalyzer';
+
+const TOOL_LABELS: Record<ToolKey, string> = {
+  passwordGenerator: 'Password generator',
+  textEncryptor: 'Text encryption',
+  securityHeadersChecker: 'Security headers',
+  twoFactorAuth: '2FA codes',
+  randomDataGenerator: 'Random data',
+  passwordStrengthAnalyzer: 'Password checks',
+};
+
+interface Alternative {
+  name: string;
+  url: string;
+  what: string;
+  /** SecureTools tools this product overlaps with. */
+  overlaps: ToolKey[];
+  useItWhen: string[];
+  useSecureToolsWhen: string[];
+}
+
+const ALTERNATIVES: Alternative[] = [
+  {
+    name: 'LastPass',
+    url: 'https://www.lastpass.com',
+    what: 'Password manager: stores your passwords in a synced vault and autofills them. Includes a password generator.',
+    overlaps: ['passwordGenerator'],
+    useItWhen: ['You need to store, sync and autofill passwords across devices'],
+    useSecureToolsWhen: ['You only need a one-off password or passphrase without installing anything or signing in'],
+  },
+  {
+    name: '1Password',
+    url: 'https://1password.com',
+    what: 'Paid password manager with a generator, weak/reused password alerts, and the ability to store 2FA codes for logins.',
+    overlaps: ['passwordGenerator', 'passwordStrengthAnalyzer', 'twoFactorAuth'],
+    useItWhen: ['You want a full password manager for yourself or a team'],
+    useSecureToolsWhen: ['You want a quick generator or strength check with no account or subscription'],
+  },
+  {
+    name: 'Authy',
+    url: 'https://authy.com',
+    what: 'Authenticator app for phones that stores your 2FA accounts and shows time-based (TOTP) codes.',
+    overlaps: ['twoFactorAuth'],
+    useItWhen: ['You need to keep and use 2FA codes for your real accounts day to day'],
+    useSecureToolsWhen: ['You are a developer testing TOTP setup, QR codes or backup codes and want a throwaway secret'],
+  },
+  {
+    name: 'SecurityHeaders.com',
+    url: 'https://securityheaders.com',
+    what: "Live scanner: fetches a real site's HTTP response headers and grades them.",
+    overlaps: ['securityHeadersChecker'],
+    useItWhen: ["You want to audit a real website's headers — SecureTools' headers page is only an educational demo"],
+    useSecureToolsWhen: ['You want to learn what each header does and what good and bad values look like'],
+  },
+  {
+    name: 'RandomKeygen',
+    url: 'https://randomkeygen.com',
+    what: 'Single page of randomly generated passwords and keys in several fixed formats.',
+    overlaps: ['passwordGenerator', 'randomDataGenerator'],
+    useItWhen: ['You want a list of ready-made keys at a glance'],
+    useSecureToolsWhen: ['You want to choose the length, character set, count or format (UUIDs, hex bytes, numbers)'],
+  },
+];
+
+const FACTS = [
+  {
+    name: 'Where tool input is processed',
+    securetools: 'In your browser; what you type into a tool is never uploaded',
+    limitation: 'The site itself uses Google Analytics and may show Google AdSense ads (see the Privacy Policy)',
+  },
+  {
+    name: 'Tools',
+    securetools: 'Six utilities in one place: passwords and passphrases, text encryption, 2FA codes, random data, password strength, security headers',
+    limitation: 'The security headers checker is a demo with a fixed sample response — it does not scan live sites',
+  },
+  {
+    name: 'Account',
+    securetools: 'None needed',
+    limitation: 'Nothing is stored or synced for you — SecureTools is not a password manager',
+  },
+  {
+    name: 'Encryption',
+    securetools: 'AES-256-GCM via the browser Web Crypto API, key derived from your passphrase with PBKDF2 (100,000 iterations)',
+    limitation: 'If you lose the passphrase, the text cannot be recovered',
+  },
+  {
+    name: 'Offline use',
+    securetools: 'Pages you have already opened keep working without a connection',
+    limitation: 'The first visit to each page needs a connection',
+  },
+  {
+    name: 'Cost',
+    securetools: 'Free',
+    limitation: 'Supported by ads',
+  },
+];
+
 export const Comparisons = () => {
   useSEO({
-    title: 'SecureTools vs Other Security Tools | Feature Comparison & Reviews',
-    description: 'Compare SecureTools with other popular security tool websites. See why users choose SecureTools for privacy, speed, and honest browser-based security tools.',
-    keywords: 'security tools comparison, password generator comparison, text encryptor comparison, 2FA generator comparison, security headers checker comparison, tool reviews, security utilities comparison',
+    title: 'SecureTools vs Other Security Tools | Honest Comparison',
+    description:
+      'How SecureTools compares with password managers, authenticator apps, live header scanners and key generators — what each is for and when to use which.',
+    keywords:
+      'security tools comparison, password generator comparison, password manager vs generator, 2FA generator comparison, security headers checker comparison',
     canonical: 'https://www.securetools.dev/comparisons',
     structuredData: {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
-      'name': 'SecureTools vs Other Security Tools',
-      'description': 'Comprehensive comparison of SecureTools with other popular security tool websites.',
-      'url': 'https://www.securetools.dev/comparisons',
-      'isPartOf': {
+      name: 'SecureTools vs Other Security Tools',
+      description: 'What SecureTools does, what it does not, and when a dedicated product is the better choice.',
+      url: 'https://www.securetools.dev/comparisons',
+      isPartOf: {
         '@type': 'WebSite',
-        'name': 'SecureTools',
-        'url': 'https://www.securetools.dev'
+        name: 'SecureTools',
+        url: 'https://www.securetools.dev',
       },
-      'datePublished': '2025-01-04',
-      'dateModified': '2025-01-04'
-    }
+      datePublished: '2025-01-04',
+      dateModified: '2026-12-14',
+    },
   });
-
-  const competitors = [
-    {
-      name: 'LastPass.com',
-      url: 'https://lastpass.com',
-      description: 'Popular password manager with generator',
-      features: {
-        passwordGenerator: true,
-        textEncryptor: false,
-        securityHeadersChecker: false,
-        twoFactorAuth: false,
-        randomDataGenerator: false,
-        passwordStrengthAnalyzer: false
-      },
-      pros: ['Strong password generation', 'Password storage', 'Browser integration', 'Mobile apps'],
-      cons: ['Requires subscription', 'Data stored on servers', 'Complex setup', 'No offline mode', 'Single tool focus'],
-      rating: 4.0
-    },
-    {
-      name: '1Password.com',
-      url: 'https://1password.com',
-      description: 'Premium password manager with security features',
-      features: {
-        passwordGenerator: true,
-        textEncryptor: false,
-        securityHeadersChecker: false,
-        twoFactorAuth: true,
-        randomDataGenerator: false,
-        passwordStrengthAnalyzer: true
-      },
-      pros: ['Strong security features', '2FA support', 'Password strength analysis', 'Good UI'],
-      cons: ['Expensive subscription', 'Data stored on servers', 'Complex setup', 'No offline mode', 'Limited free features'],
-      rating: 4.2
-    },
-    {
-      name: 'Authy.com',
-      url: 'https://authy.com',
-      description: 'Two-factor authentication app',
-      features: {
-        passwordGenerator: false,
-        textEncryptor: false,
-        securityHeadersChecker: false,
-        twoFactorAuth: true,
-        randomDataGenerator: false,
-        passwordStrengthAnalyzer: false
-      },
-      pros: ['Good 2FA features', 'Mobile app', 'Backup codes', 'Free to use'],
-      cons: ['Single tool focus', 'Requires internet', 'Data sent to servers', 'No offline mode', 'Limited features'],
-      rating: 3.8
-    },
-    {
-      name: 'SecurityHeaders.com',
-      url: 'https://securityheaders.com',
-      description: 'Website security headers checker',
-      features: {
-        passwordGenerator: false,
-        textEncryptor: false,
-        securityHeadersChecker: true,
-        twoFactorAuth: false,
-        randomDataGenerator: false,
-        passwordStrengthAnalyzer: false
-      },
-      pros: ['Good security analysis', 'Free to use', 'Detailed reports', 'SSL checking'],
-      cons: ['Single tool only', 'Requires internet', 'Data sent to servers', 'No offline mode', 'Limited features'],
-      rating: 3.7
-    },
-    {
-      name: 'RandomKeygen.com',
-      url: 'https://randomkeygen.com',
-      description: 'Random data and key generator',
-      features: {
-        passwordGenerator: true,
-        textEncryptor: false,
-        securityHeadersChecker: false,
-        twoFactorAuth: false,
-        randomDataGenerator: true,
-        passwordStrengthAnalyzer: false
-      },
-      pros: ['Good random generation', 'Multiple formats', 'Free to use', 'Simple interface'],
-      cons: ['Limited features', 'Data sent to servers', 'Requires internet', 'No offline mode', 'Basic security'],
-      rating: 3.3
-    }
-  ];
-
-  const securetoolsFeatures = {
-    passwordGenerator: true,
-    textEncryptor: true,
-    securityHeadersChecker: true,
-    twoFactorAuth: true,
-    randomDataGenerator: true,
-    passwordStrengthAnalyzer: true
-  };
-
-  const comparisonFeatures = [
-    {
-      name: 'Privacy & Security',
-      description: 'All processing happens locally in your browser',
-      securetools: '✅ Complete privacy',
-      competitors: '❌ Data sent to servers'
-    },
-    {
-      name: 'Tool Selection',
-      description: 'Comprehensive collection of security tools',
-      securetools: '✅ 6 security tools',
-      competitors: '❌ Limited selection'
-    },
-    {
-      name: 'Performance',
-      description: 'Fast, responsive tools with modern technology',
-      securetools: '✅ Lightning fast',
-      competitors: '❌ Varies by site'
-    },
-    {
-      name: 'User Experience',
-      description: 'Consistent, modern interface across all tools',
-      securetools: '✅ Unified design',
-      competitors: '❌ Inconsistent UI'
-    },
-    {
-      name: 'Cryptographic Security',
-      description: 'Uses Web Crypto API with AES-256-GCM encryption',
-      securetools: '✅ Browser-based AES-256-GCM (encryptor)',
-      competitors: '❌ Basic security'
-    },
-    {
-      name: 'Mobile Friendly',
-      description: 'Works perfectly on all devices',
-      securetools: '✅ Fully responsive',
-      competitors: '❌ Varies by site'
-    },
-    {
-      name: 'Offline Support',
-      description: 'Works without internet connection',
-      securetools: '✅ Works offline',
-      competitors: '❌ Requires internet'
-    },
-    {
-      name: 'No Registration',
-      description: 'Use all tools without creating an account',
-      securetools: '✅ No account needed',
-      competitors: '❌ Some require registration'
-    }
-  ];
 
   return (
     <ToolLayout
-      title="SecureTools vs Competitors"
-      description="Compare SecureTools with other popular security tool websites. See why SecureTools is a strong choice for privacy-focused, browser-based security tools."
+      title="SecureTools vs Other Tools"
+      description="What SecureTools is good for, what it is not, and when a dedicated product is the better choice."
     >
       <div className="p-6 max-w-6xl mx-auto">
         {/* Hero Section */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-foreground mb-4">Why Choose SecureTools?</h1>
+          <h1 className="text-4xl font-bold text-foreground mb-4">How SecureTools Compares</h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Discover the key advantages that make SecureTools the preferred choice for 
-            users who value privacy, security, and honest tool limitations.
+            SecureTools is a set of small, free browser utilities. It is not a password manager or a live
+            security scanner — here is when to use it and when something else is the better fit.
           </p>
         </div>
 
-        {/* Key Advantages */}
+        {/* Key points */}
         <section className="mb-16">
-          <h2 className="text-3xl font-bold text-foreground mb-8 text-center">Key Advantages</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="bg-card border border-border rounded-lg p-6 text-center">
               <Shield className="w-12 h-12 text-success mx-auto mb-4" />
-              <h3 className="text-lg font-bold text-foreground mb-2">Security First</h3>
-              <p className="text-sm text-muted-foreground">All processing happens locally in your browser. Your sensitive data never leaves your device. The Security Headers Checker is an educational demo, not a live audit.</p>
+              <h2 className="text-lg font-bold text-foreground mb-2">Local processing</h2>
+              <p className="text-sm text-muted-foreground">
+                What you type into a tool is processed in your browser and never uploaded.
+              </p>
             </div>
             <div className="bg-card border border-border rounded-lg p-6 text-center">
               <Code2 className="w-12 h-12 text-primary mx-auto mb-4" />
-              <h3 className="text-lg font-bold text-foreground mb-2">6 Security Tools</h3>
-              <p className="text-sm text-muted-foreground">Complete collection of security tools in one place. No need to visit multiple sites.</p>
+              <h2 className="text-lg font-bold text-foreground mb-2">Six tools, one place</h2>
+              <p className="text-sm text-muted-foreground">
+                Passwords, passphrases, encryption, 2FA codes, random data and strength checks.
+              </p>
             </div>
             <div className="bg-card border border-border rounded-lg p-6 text-center">
               <Zap className="w-12 h-12 text-warning mx-auto mb-4" />
-              <h3 className="text-lg font-bold text-foreground mb-2">Lightning Fast</h3>
-              <p className="text-sm text-muted-foreground">Built with modern technology for maximum performance and responsiveness.</p>
+              <h2 className="text-lg font-bold text-foreground mb-2">No round-trips</h2>
+              <p className="text-sm text-muted-foreground">
+                Results are computed on your device, so there is no server request to wait for.
+              </p>
             </div>
             <div className="bg-card border border-border rounded-lg p-6 text-center">
               <Users className="w-12 h-12 text-info mx-auto mb-4" />
-              <h3 className="text-lg font-bold text-foreground mb-2">No Registration</h3>
-              <p className="text-sm text-muted-foreground">Use all tools immediately without creating an account or providing personal information.</p>
+              <h2 className="text-lg font-bold text-foreground mb-2">No account</h2>
+              <p className="text-sm text-muted-foreground">
+                Open a tool and use it — no sign-up and no personal details.
+              </p>
             </div>
           </div>
         </section>
 
-        {/* Feature Comparison */}
+        {/* What SecureTools does and doesn't do */}
         <section className="mb-16">
-          <h2 className="text-3xl font-bold text-foreground mb-8 text-center">Feature Comparison</h2>
+          <h2 className="text-3xl font-bold text-foreground mb-8 text-center">What You Get — and the Limits</h2>
           <div className="bg-card border border-border rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-secondary">
                   <tr>
-                    <th className="text-left p-4 font-semibold text-foreground">Feature</th>
+                    <th className="text-left p-4 font-semibold text-foreground">Topic</th>
                     <th className="text-left p-4 font-semibold text-foreground">SecureTools</th>
-                    <th className="text-left p-4 font-semibold text-foreground">Competitors</th>
+                    <th className="text-left p-4 font-semibold text-foreground">Limitation</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {comparisonFeatures.map((feature, index) => (
-                    <tr key={index} className={index % 2 === 0 ? 'bg-card' : 'bg-secondary/50'}>
-                      <td className="p-4">
-                        <div>
-                          <h3 className="font-semibold text-foreground">{feature.name}</h3>
-                          <p className="text-sm text-muted-foreground">{feature.description}</p>
+                  {FACTS.map((fact, index) => (
+                    <tr key={fact.name} className={index % 2 === 0 ? 'bg-card' : 'bg-secondary/50'}>
+                      <td className="p-4 font-semibold text-foreground align-top">{fact.name}</td>
+                      <td className="p-4 align-top">
+                        <div className="flex items-start gap-2">
+                          <CheckCircle className="w-4 h-4 text-success mt-1 shrink-0" aria-hidden />
+                          <span className="text-foreground">{fact.securetools}</span>
                         </div>
                       </td>
-                      <td className="p-4">
-                        <div className="flex items-center gap-2">
-                          <span className="text-success text-lg font-bold">✓</span>
-                          <span className="text-success font-semibold">{feature.securetools.replace('✅ ', '')}</span>
-                        </div>
-                      </td>
-                      <td className="p-4">
-                        <div className="flex items-center gap-2">
-                          <span className="text-destructive text-lg font-bold">✗</span>
-                          <span className="text-muted-foreground">{feature.competitors.replace('❌ ', '')}</span>
+                      <td className="p-4 align-top">
+                        <div className="flex items-start gap-2">
+                          <AlertTriangle className="w-4 h-4 text-warning mt-1 shrink-0" aria-hidden />
+                          <span className="text-muted-foreground">{fact.limitation}</span>
                         </div>
                       </td>
                     </tr>
@@ -257,118 +223,70 @@ export const Comparisons = () => {
           </div>
         </section>
 
-        {/* Competitor Analysis */}
+        {/* Alternatives */}
         <section className="mb-16">
-          <h2 className="text-3xl font-bold text-foreground mb-8 text-center">Competitor Analysis</h2>
+          <h2 className="text-3xl font-bold text-foreground mb-3 text-center">Alternatives and When to Use Them</h2>
+          <p className="text-center text-muted-foreground mb-8 max-w-3xl mx-auto">
+            These products do more than SecureTools in their own area. Descriptions are summaries of what each
+            product is for — check their sites for current features and pricing.
+          </p>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {competitors.map((competitor, index) => (
-              <div key={index} className="bg-card border border-border rounded-lg p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-bold text-foreground">{competitor.name}</h3>
-                  <div className="flex items-center gap-1">
-                    <Star className="w-4 h-4 text-warning fill-current" />
-                    <span className="text-sm text-muted-foreground">{competitor.rating}/5</span>
-                  </div>
-                </div>
-                <p className="text-sm text-muted-foreground mb-4">{competitor.description}</p>
-                
+            {ALTERNATIVES.map((alt) => (
+              <div key={alt.name} className="bg-card border border-border rounded-lg p-6 flex flex-col">
+                <h3 className="text-lg font-bold text-foreground mb-2">{alt.name}</h3>
+                <p className="text-sm text-muted-foreground mb-4">{alt.what}</p>
+
                 <div className="mb-4">
-                  <h4 className="font-semibold text-foreground mb-2">Available Tools:</h4>
+                  <h4 className="font-semibold text-foreground mb-2 text-sm">Overlaps with SecureTools</h4>
                   <div className="flex flex-wrap gap-2">
-                    {Object.entries(competitor.features).map(([tool, available]) => (
+                    {alt.overlaps.map((tool) => (
                       <span
                         key={tool}
-                        className={`px-2 py-1 rounded text-xs ${
-                          available
-                            ? 'bg-success/10 text-success border border-success/20'
-                            : 'bg-muted text-muted-foreground'
-                        }`}
+                        className="px-2 py-1 rounded text-xs bg-success/10 text-success border border-success/20"
                       >
-                        {tool.replace(/([A-Z])/g, ' $1').trim().toUpperCase()}
+                        {TOOL_LABELS[tool]}
                       </span>
                     ))}
                   </div>
                 </div>
 
-                <div className="mb-4">
-                  <h4 className="font-semibold text-foreground mb-2">Pros:</h4>
-                  <ul className="text-sm text-muted-foreground space-y-1">
-                    {competitor.pros.map((pro, i) => (
-                      <li key={i} className="flex items-center gap-2">
-                        <CheckCircle className="w-3 h-3 text-success" />
-                        {pro}
-                      </li>
+                <div className="mb-3">
+                  <h4 className="font-semibold text-foreground mb-1 text-sm">Use {alt.name} when</h4>
+                  <ul className="text-sm text-muted-foreground list-disc list-inside space-y-1">
+                    {alt.useItWhen.map((item) => (
+                      <li key={item}>{item}</li>
                     ))}
                   </ul>
                 </div>
 
                 <div className="mb-4">
-                  <h4 className="font-semibold text-foreground mb-2">Cons:</h4>
-                  <ul className="text-sm text-muted-foreground space-y-1">
-                    {competitor.cons.map((con, i) => (
-                      <li key={i} className="flex items-center gap-2">
-                        <XCircle className="w-3 h-3 text-danger" />
-                        {con}
-                      </li>
+                  <h4 className="font-semibold text-foreground mb-1 text-sm">Use SecureTools when</h4>
+                  <ul className="text-sm text-muted-foreground list-disc list-inside space-y-1">
+                    {alt.useSecureToolsWhen.map((item) => (
+                      <li key={item}>{item}</li>
                     ))}
                   </ul>
                 </div>
 
                 <a
-                  href={competitor.url}
+                  href={alt.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary hover:text-primary/80 text-sm font-medium"
+                  className="mt-auto text-primary hover:text-primary/80 text-sm font-medium"
                 >
-                  Visit {competitor.name} →
+                  Visit {alt.name} →
                 </a>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Why Choose SecureTools */}
-        <section className="mb-16">
-          <h2 className="text-3xl font-bold text-foreground mb-8 text-center">Why Choose SecureTools?</h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            <div>
-              <h3 className="text-xl font-bold text-foreground mb-4">The Complete Solution</h3>
-              <p className="text-muted-foreground mb-4">
-                Instead of visiting multiple websites for different security tools, SecureTools provides 
-                everything you need in one place. All tools share the same interface, making 
-                your security workflow more efficient and consistent.
-              </p>
-              <ul className="bullet-list text-muted-foreground">
-                <li>No need to remember multiple URLs</li>
-                <li>Consistent user experience across all tools</li>
-                <li>Single source of truth for security needs</li>
-                <li>Regular updates and new features</li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="text-xl font-bold text-foreground mb-4">Privacy & Security</h3>
-              <p className="text-muted-foreground mb-4">
-                Unlike other tools that send your data to their servers, SecureTools processes 
-                everything locally in your browser. This means your passwords, encrypted data, and other 
-                sensitive information never leaves your device, ensuring maximum privacy and security.
-              </p>
-              <ul className="bullet-list text-muted-foreground">
-                <li>Tool input is never uploaded or tracked</li>
-                <li>Works completely offline</li>
-                <li>No account creation required</li>
-                <li>Your sensitive data stays on your device</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
         {/* Call to Action */}
         <section className="text-center">
           <div className="bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg p-8">
-            <h2 className="text-2xl font-bold text-foreground mb-4">Ready to Experience the Difference?</h2>
+            <h2 className="text-2xl font-bold text-foreground mb-4">Try the Tools</h2>
             <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-              Try SecureTools today and see why thousands of users choose us for their 
-              daily security needs. Fast, privacy-focused tools with clear limitations that just work.
+              Free, no account, and each tool page explains exactly what it does and what it can&apos;t do.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
@@ -376,19 +294,21 @@ export const Comparisons = () => {
                 className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-lg hover:bg-primary/90 transition-colors"
               >
                 <Code2 className="w-4 h-4" />
-                Try SecureTools Now
+                Browse the tools
               </a>
               <a
                 href="/about"
                 className="inline-flex items-center gap-2 border border-border text-foreground px-6 py-3 rounded-lg hover:bg-secondary transition-colors"
               >
                 <Users className="w-4 h-4" />
-                Learn More About Us
+                About SecureTools
               </a>
             </div>
             <p className="text-sm text-muted-foreground mt-6">
-              Questions? Contact us at <a href="mailto:securetoolsdev@gmail.com" className="text-primary hover:underline">securetoolsdev@gmail.com</a><br />
-              Visit us at <a href="https://www.securetools.dev" className="text-primary hover:underline">www.securetools.dev</a>
+              Questions? Contact us at{' '}
+              <a href="mailto:securetoolsdev@gmail.com" className="text-primary hover:underline">
+                securetoolsdev@gmail.com
+              </a>
             </p>
           </div>
         </section>
@@ -396,3 +316,5 @@ export const Comparisons = () => {
     </ToolLayout>
   );
 };
+
+export default Comparisons;

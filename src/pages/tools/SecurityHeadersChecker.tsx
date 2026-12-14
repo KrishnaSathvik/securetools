@@ -36,6 +36,8 @@ interface SecurityHeader {
   status: 'good' | 'warning' | 'error' | 'missing';
   description: string;
   recommendation?: string;
+  /** Why this sample value earns its status. */
+  finding?: string;
 }
 
 interface SSLInfo {
@@ -48,48 +50,84 @@ interface SSLInfo {
   cipher?: string;
 }
 
-const SECURITY_HEADERS_LIST: Omit<SecurityHeader, 'present' | 'value' | 'status'>[] = [
-    {
-      name: 'Strict-Transport-Security (HSTS)',
-      description: 'Forces HTTPS connections and prevents protocol downgrade attacks',
-      recommendation: 'Set max-age to at least 31536000 (1 year)'
-    },
-    {
-      name: 'Content-Security-Policy (CSP)',
-      description: 'Prevents XSS attacks by controlling resource loading',
-      recommendation: 'Implement a strict CSP policy with nonce or hash-based sources'
-    },
-    {
-      name: 'X-Frame-Options',
-      description: 'Prevents clickjacking attacks by controlling iframe embedding',
-      recommendation: 'Set to DENY or SAMEORIGIN'
-    },
-    {
-      name: 'X-Content-Type-Options',
-      description: 'Prevents MIME type sniffing attacks',
-      recommendation: 'Set to nosniff'
-    },
-    {
-      name: 'Referrer-Policy',
-      description: 'Controls referrer information sent with requests',
-      recommendation: 'Set to strict-origin-when-cross-origin or stricter'
-    },
-    {
-      name: 'Permissions-Policy',
-      description: 'Controls browser features and APIs',
-      recommendation: 'Restrict unnecessary features like camera, microphone, etc.'
-    },
-    {
-      name: 'X-XSS-Protection',
-      description: 'Enables XSS filtering in older browsers',
-      recommendation: 'Set to 1; mode=block (deprecated, use CSP instead)'
-    },
-    {
-      name: 'Expect-CT',
-      description: 'Enforces Certificate Transparency',
-      recommendation: 'Set max-age and enforce (deprecated, use Expect-Staple)'
-    }
-  ];
+/**
+ * One fixed, self-consistent sample response used by the demo. Each status
+ * follows from the value shown, so the demo teaches what good and bad values
+ * look like. No request is ever made to the URL the user enters.
+ */
+const SAMPLE_HEADERS: SecurityHeader[] = [
+  {
+    name: 'Strict-Transport-Security (HSTS)',
+    description: 'Forces HTTPS connections and prevents protocol downgrade attacks',
+    recommendation: 'Set max-age to at least 31536000 (1 year); add includeSubDomains once all subdomains serve HTTPS',
+    present: true,
+    value: 'max-age=86400',
+    status: 'warning',
+    finding: 'Present, but max-age is only 1 day (86400 seconds) — browsers forget the HTTPS-only rule quickly.',
+  },
+  {
+    name: 'Content-Security-Policy (CSP)',
+    description: 'Limits where scripts, styles and other resources may load from, reducing XSS impact',
+    recommendation: "Avoid 'unsafe-inline' for scripts; use nonces or hashes instead",
+    present: true,
+    value: "default-src 'self'; script-src 'self' 'unsafe-inline'",
+    status: 'warning',
+    finding: "A policy exists, but script-src allows 'unsafe-inline', which lets injected inline scripts run.",
+  },
+  {
+    name: 'X-Frame-Options',
+    description: 'Prevents clickjacking attacks by controlling iframe embedding',
+    recommendation: "Set to DENY or SAMEORIGIN (or use CSP frame-ancestors)",
+    present: true,
+    value: 'DENY',
+    status: 'good',
+    finding: 'DENY blocks all framing — the recommended value.',
+  },
+  {
+    name: 'X-Content-Type-Options',
+    description: 'Prevents MIME type sniffing attacks',
+    recommendation: 'Set to nosniff',
+    present: true,
+    value: 'nosniff',
+    status: 'good',
+    finding: 'nosniff is the only valid value — correctly set.',
+  },
+  {
+    name: 'Referrer-Policy',
+    description: 'Controls how much of the current URL is sent to other sites as the Referer',
+    recommendation: 'Set to strict-origin-when-cross-origin or stricter',
+    present: true,
+    value: 'unsafe-url',
+    status: 'error',
+    finding: 'unsafe-url sends the full URL (path and query string) to every site, even over plain HTTP.',
+  },
+  {
+    name: 'Permissions-Policy',
+    description: 'Controls which browser features and APIs the page may use',
+    recommendation: 'Disable features you do not use, e.g. camera=(), microphone=(), geolocation=()',
+    present: false,
+    status: 'missing',
+    finding: 'Not sent — every feature falls back to the browser default.',
+  },
+  {
+    name: 'Cross-Origin-Opener-Policy',
+    description: 'Isolates your window from cross-origin popups and openers',
+    recommendation: 'Set to same-origin unless you rely on cross-origin popups (e.g. some OAuth flows)',
+    present: true,
+    value: 'same-origin',
+    status: 'good',
+    finding: 'same-origin gives the strongest isolation.',
+  },
+  {
+    name: 'X-XSS-Protection',
+    description: 'Legacy XSS filter in old browsers; modern browsers ignore it',
+    recommendation: 'Set to 0 (or omit) and rely on Content-Security-Policy',
+    present: true,
+    value: '0',
+    status: 'good',
+    finding: '0 disables the legacy filter, which current guidance recommends.',
+  },
+];
 
 export default function SecurityHeadersChecker() {
   const [url, setUrl] = useState('');
@@ -119,102 +157,39 @@ export default function SecurityHeadersChecker() {
       // This is a simulation of what the analysis would look like
       // In a real implementation, you'd need a backend service to fetch headers
       
-      const mockHeaders: SecurityHeader[] = SECURITY_HEADERS_LIST.map(header => {
-        const random = Math.random();
-        let status: 'good' | 'warning' | 'error' | 'missing';
-        let present = false;
-        let value = '';
-
-        if (random > 0.7) {
-          status = 'good';
-          present = true;
-          value = getMockHeaderValue(header.name);
-        } else if (random > 0.4) {
-          status = 'warning';
-          present = true;
-          value = getMockHeaderValue(header.name, true);
-        } else if (random > 0.2) {
-          status = 'error';
-          present = true;
-          value = getMockHeaderValue(header.name, false);
-        } else {
-          status = 'missing';
-          present = false;
-        }
-
-        return {
-          ...header,
-          present,
-          value,
-          status
-        };
-      });
+      const mockHeaders = SAMPLE_HEADERS;
 
       setSecurityHeaders(mockHeaders);
       
-      // Calculate overall score
-      const score = Math.round((mockHeaders.filter(h => h.status === 'good').length / mockHeaders.length) * 100);
+      // Score the sample: good = 1, warning = 0.5, error/missing = 0
+      const points = mockHeaders.reduce(
+        (sum, h) => sum + (h.status === 'good' ? 1 : h.status === 'warning' ? 0.5 : 0),
+        0
+      );
+      const score = Math.round((points / mockHeaders.length) * 100);
       setOverallScore(score);
 
       // Mock SSL info
+      const year = new Date().getFullYear();
       setSslInfo({
-        valid: Math.random() > 0.3,
-        issuer: 'Let\'s Encrypt Authority X3',
+        valid: true,
+        issuer: 'Example CA (sample)',
         subject: 'CN=example.com',
-        validFrom: '2024-01-01',
-        validTo: '2024-12-31',
+        validFrom: `${year}-01-01`,
+        validTo: `${year}-12-31`,
         protocol: 'TLS 1.3',
         cipher: 'TLS_AES_256_GCM_SHA384'
       });
 
       toast({
-        title: 'Analysis complete',
-        description: `Security analysis completed for ${targetUrl}`,
+        title: 'Demo complete — sample results',
+        description: `Showing a simulated sample response. No request was made to ${targetUrl}.`,
       });
 
     } catch (err) {
       setError('Failed to analyze security headers: ' + (err as Error).message);
     }
   }, [toast]);
-
-  const getMockHeaderValue = (headerName: string, isWarning = false): string => {
-    const values: Record<string, { good: string; warning: string }> = {
-      'Strict-Transport-Security (HSTS)': {
-        good: 'max-age=31536000; includeSubDomains; preload',
-        warning: 'max-age=86400'
-      },
-      'Content-Security-Policy (CSP)': {
-        good: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'",
-        warning: "default-src *; script-src 'unsafe-inline' 'unsafe-eval'"
-      },
-      'X-Frame-Options': {
-        good: 'DENY',
-        warning: 'SAMEORIGIN'
-      },
-      'X-Content-Type-Options': {
-        good: 'nosniff',
-        warning: 'nosniff'
-      },
-      'Referrer-Policy': {
-        good: 'strict-origin-when-cross-origin',
-        warning: 'origin'
-      },
-      'Permissions-Policy': {
-        good: 'camera=(), microphone=(), geolocation=()',
-        warning: 'camera=*'
-      },
-      'X-XSS-Protection': {
-        good: '1; mode=block',
-        warning: '1'
-      },
-      'Expect-CT': {
-        good: 'max-age=86400, enforce',
-        warning: 'max-age=86400'
-      }
-    };
-
-    return values[headerName]?.[isWarning ? 'warning' : 'good'] || 'Not set';
-  };
 
   const handleAnalyze = async () => {
     if (!url.trim()) {
@@ -236,8 +211,8 @@ export default function SecurityHeadersChecker() {
     setSslInfo(null);
     setOverallScore(0);
 
-    // Simulate analysis delay
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    // Short pause so the demo reads like a check; no network request is made.
+    await new Promise(resolve => setTimeout(resolve, 600));
     
     await analyzeSecurityHeaders(url);
     setIsAnalyzing(false);
@@ -416,7 +391,7 @@ export default function SecurityHeadersChecker() {
               <CardHeader>
                 <CardTitle>Sample Security Headers (Simulated)</CardTitle>
                 <CardDescription>
-                  Example header values generated locally for learning — not read from the live site
+                  The same fixed sample response is shown for every URL — nothing is read from the site you entered
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -441,6 +416,12 @@ export default function SecurityHeadersChecker() {
                         </div>
                       )}
                       
+                      {header.finding && (
+                        <p className="text-sm">
+                          <strong>Why {header.status === 'missing' ? 'missing' : header.status}:</strong> {header.finding}
+                        </p>
+                      )}
+
                       {header.recommendation && (
                         <div className="text-sm">
                           <strong>Recommendation:</strong> {header.recommendation}

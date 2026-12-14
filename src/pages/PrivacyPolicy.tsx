@@ -36,10 +36,6 @@ export const PrivacyPolicy = () => {
     >
       <div className="p-6 max-w-4xl mx-auto">
         <div className="prose prose-gray dark:prose-invert max-w-none">
-          <p className="text-muted-foreground mb-6">
-            <strong>Last updated:</strong> {new Date().toLocaleDateString()}
-          </p>
-
           <section className="mb-8">
             <h2 className="text-2xl font-bold text-foreground mb-4">Our Commitment to Privacy</h2>
             <p className="text-muted-foreground leading-relaxed">
@@ -146,7 +142,7 @@ export const PrivacyPolicy = () => {
             <h2 className="text-2xl font-bold text-foreground mb-4">Changes to This Policy</h2>
             <p className="text-muted-foreground leading-relaxed">
               We may update this privacy policy from time to time. We will notify you of any 
-              changes by posting the new policy on this page and updating the "Last updated" date.
+              changes by posting the new policy on this page.
             </p>
           </section>
 

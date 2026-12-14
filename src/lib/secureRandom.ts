@@ -45,3 +45,47 @@ export function buildPasswordCharset(o: PasswordCharsetOptions): string {
   if (o.excludeAmbiguous) charset = [...charset].filter((c) => !AMBIGUOUS_SYMBOLS.includes(c)).join('');
   return charset;
 }
+
+const CLASS_POOLS = {
+  uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  lowercase: 'abcdefghijklmnopqrstuvwxyz',
+  numbers: '0123456789',
+  symbols: PASSWORD_SYMBOLS,
+} as const;
+
+/** In-place Fisher-Yates shuffle using the CSPRNG. */
+export function secureShuffle<T>(items: T[]): T[] {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = randomIndex(i + 1);
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
+/**
+ * Random password that contains at least one character from every selected
+ * class (when length allows), drawn from the same filtered pool as
+ * buildPasswordCharset, then shuffled so the guaranteed characters are not
+ * in predictable positions.
+ */
+export function generatePassword(length: number, o: PasswordCharsetOptions): string {
+  const charset = buildPasswordCharset(o);
+  if (charset.length === 0) throw new Error('No character types selected');
+
+  const required: string[] = [];
+  (Object.keys(CLASS_POOLS) as (keyof typeof CLASS_POOLS)[]).forEach((cls) => {
+    if (!o[cls]) return;
+    const pool = [...CLASS_POOLS[cls]].filter((c) => charset.includes(c)).join('');
+    if (pool.length > 0) required.push(pool[randomIndex(pool.length)]);
+  });
+
+  const chars = required.slice(0, length);
+  while (chars.length < length) chars.push(charset[randomIndex(charset.length)]);
+  return secureShuffle(chars).join('');
+}
+
+/** `count` words drawn uniformly and independently from `list`. */
+export function randomWords(count: number, list: readonly string[]): string[] {
+  if (list.length === 0) throw new Error('randomWords: empty list');
+  return Array.from({ length: count }, () => list[randomIndex(list.length)]);
+}

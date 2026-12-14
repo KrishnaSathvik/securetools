@@ -24,7 +24,7 @@ export const FAQ = () => {
     },
     {
       question: "Is my data secure?",
-      answer: "Absolutely! All processing happens locally in your browser. We don't store, transmit, or collect any of your sensitive data. Your passwords, financial information, and other data never leaves your device, ensuring complete privacy and security."
+      answer: "Absolutely! All processing happens locally in your browser. We don't store, transmit, or collect any of your sensitive data. What you type into a tool never leaves your device. (The site itself uses Google Analytics and may show ads — see our Privacy Policy.)"
     },
     {
       question: "Do I need to create an account?",

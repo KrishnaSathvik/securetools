@@ -1,4 +1,5 @@
-import { buildPasswordCharset, randomString } from '@/lib/secureRandom';
+import { buildPasswordCharset, generatePassword as generateClassPassword, randomIndex, randomWords, PASSWORD_SYMBOLS } from '@/lib/secureRandom';
+import { EFF_LARGE_WORDLIST } from '@/data/effLargeWordlist';
 import { useState, useEffect } from 'react';
 import { ToolLayout } from '@/components/layouts/ToolLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,22 +22,13 @@ import { useSEO } from '@/hooks/useSEO';
 import { buildToolPageStructuredData } from '@/lib/seo/structuredData';
 import { trackTextProcessing, trackInteraction, trackToolUsage, trackPasswordGeneration, trackConversion } from '@/lib/analytics';
 
-// EFF Diceware word list (first 100 words for demo)
-const dicewareWords = [
-  'abandon', 'ability', 'able', 'about', 'above', 'absent', 'absorb', 'abstract', 'absurd', 'abuse',
-  'access', 'accident', 'account', 'accuse', 'achieve', 'acid', 'acoustic', 'acquire', 'across', 'act',
-  'action', 'actor', 'actress', 'actual', 'adapt', 'add', 'addict', 'address', 'adjust', 'admit',
-  'adult', 'advance', 'advice', 'aerobic', 'affair', 'afford', 'afraid', 'again', 'age', 'agent',
-  'agree', 'ahead', 'aim', 'air', 'airport', 'aisle', 'alarm', 'album', 'alcohol', 'alert',
-  'alien', 'all', 'alley', 'allow', 'almost', 'alone', 'alpha', 'already', 'also', 'alter',
-  'always', 'amateur', 'amazing', 'among', 'amount', 'amused', 'analyst', 'anchor', 'ancient', 'anger',
-  'angle', 'angry', 'animal', 'ankle', 'announce', 'annual', 'another', 'answer', 'antenna', 'antique',
-  'anxiety', 'any', 'apart', 'apology', 'appear', 'apple', 'approve', 'april', 'arch', 'arctic',
-  'area', 'arena', 'argue', 'arm', 'armed', 'armor', 'army', 'around', 'arrange', 'arrest'
-];
+const MNEMONIC_SYMBOLS = '!@#$%^&*';
+const WORD_BITS = Math.log2(EFF_LARGE_WORDLIST.length);
+const MNEMONIC_WORDS = 3;
+const MNEMONIC_BITS = MNEMONIC_WORDS * WORD_BITS + Math.log2(100) + Math.log2(MNEMONIC_SYMBOLS.length);
 
-const adjectives = ['brave', 'clever', 'swift', 'bright', 'calm', 'bold', 'wise', 'kind', 'strong', 'gentle'];
-const animals = ['tiger', 'eagle', 'wolf', 'bear', 'lion', 'fox', 'owl', 'deer', 'hawk', 'dolphin'];
+/** Strength label/bar from entropy bits (same thresholds on every tab). */
+const strengthFromBits = (bits: number) => Math.min(100, Math.round(bits));
 
 const PasswordGenerator = () => {
   const [password, setPassword] = useState('');
@@ -80,10 +72,6 @@ const PasswordGenerator = () => {
     localStorage.setItem('passwordHistory', JSON.stringify(updated));
   };
 
-  // CSPRNG password generation (unbiased, see lib/secureRandom)
-  const generateSecurePassword = (length: number, alphabet: string): string =>
-    randomString(length, alphabet);
-
   // Entropy calculation
   const calculateEntropy = (length: number, alphabetSize: number): number => {
     return Math.log2(alphabetSize) * length;
@@ -126,13 +114,21 @@ const PasswordGenerator = () => {
       return;
     }
 
-    const newPassword = generateSecurePassword(length, charset);
+    // At least one character from each selected class, unbiased CSPRNG, shuffled.
+    const newPassword = generateClassPassword(length, {
+      uppercase: includeUppercase,
+      lowercase: includeLowercase,
+      numbers: includeNumbers,
+      symbols: includeSymbols,
+      excludeSimilar,
+      excludeAmbiguous,
+    });
     setPassword(newPassword);
     
     const entropyBits = calculateEntropy(length, charset.length);
     setEntropy(entropyBits);
     setCrackTime(estimateCrackTime(entropyBits));
-    setStrength(Math.min(100, (entropyBits / 8) * 100));
+    setStrength(strengthFromBits(entropyBits));
     
     saveToHistory(newPassword);
     
@@ -157,47 +153,33 @@ const PasswordGenerator = () => {
 
   // Generate Diceware passphrase
   const generatePassphrase = () => {
-    const words = [];
-    const random = new Uint32Array(wordCount);
-    crypto.getRandomValues(random);
-    for (let i = 0; i < wordCount; i++) {
-      words.push(dicewareWords[random[i] % dicewareWords.length]);
-    }
-    const newPassphrase = words.join(' ');
+    // Uniform over the full 7,776-word EFF list (rejection sampling, no modulo bias).
+    const newPassphrase = randomWords(wordCount, EFF_LARGE_WORDLIST).join(' ');
     setPassphrase(newPassphrase);
     
-    const entropyBits = Math.log2(7776) * wordCount; // EFF has 7776 words
+    const entropyBits = WORD_BITS * wordCount;
     setEntropy(entropyBits);
     setCrackTime(estimateCrackTime(entropyBits));
-    setStrength(Math.min(100, (entropyBits / 8) * 100));
+    setStrength(strengthFromBits(entropyBits));
     
     saveToHistory(newPassphrase);
   };
 
   // Generate mnemonic password
   const generateMnemonic = () => {
-    const pick = (list: string[]) => {
-      const n = new Uint32Array(1);
-      crypto.getRandomValues(n);
-      return list[n[0] % list.length];
-    };
-    const adj = pick(adjectives);
-    const animal = pick(animals);
-    const numBytes = new Uint32Array(1);
-    crypto.getRandomValues(numBytes);
-    const number = numBytes[0] % 1000;
-    const symbolChars = '!@#$%^&*';
-    const symBytes = new Uint32Array(1);
-    crypto.getRandomValues(symBytes);
-    const symbol = symbolChars[symBytes[0] % symbolChars.length];
-    
-    const newMnemonic = `${adj}${animal}${number}${symbol}`;
+    // three random EFF words in camelCase + 2 digits + 1 symbol, e.g. "tulipCopperZebra42!"
+    const words = randomWords(MNEMONIC_WORDS, EFF_LARGE_WORDLIST).map((w, i) =>
+      i === 0 ? w : w.charAt(0).toUpperCase() + w.slice(1)
+    );
+    const number = String(randomIndex(100)).padStart(2, '0');
+    const symbol = MNEMONIC_SYMBOLS[randomIndex(MNEMONIC_SYMBOLS.length)];
+    const newMnemonic = `${words.join('')}${number}${symbol}`;
     setMnemonic(newMnemonic);
     
-    const entropyBits = Math.log2(adjectives.length * animals.length * 1000 * 8);
+    const entropyBits = MNEMONIC_BITS;
     setEntropy(entropyBits);
     setCrackTime(estimateCrackTime(entropyBits));
-    setStrength(Math.min(100, (entropyBits / 8) * 100));
+    setStrength(strengthFromBits(entropyBits));
     
     saveToHistory(newMnemonic);
   };
@@ -230,17 +212,18 @@ const PasswordGenerator = () => {
     URL.revokeObjectURL(url);
   };
 
+  // Thresholds are in entropy bits (the bar shows bits, capped at 100).
   const getStrengthColor = (strength: number) => {
-    if (strength < 30) return 'text-destructive';
+    if (strength < 40) return 'text-destructive';
     if (strength < 60) return 'text-warning';
-    if (strength < 80) return 'text-info';
+    if (strength < 75) return 'text-info';
     return 'text-success';
   };
 
   const getStrengthLabel = (strength: number) => {
-    if (strength < 30) return 'Weak';
+    if (strength < 40) return 'Weak';
     if (strength < 60) return 'Fair';
-    if (strength < 80) return 'Good';
+    if (strength < 75) return 'Good';
     return 'Strong';
   };
 
@@ -341,7 +324,9 @@ const PasswordGenerator = () => {
                           checked={includeSymbols}
                           onCheckedChange={(checked) => setIncludeSymbols(checked as boolean)}
                         />
-                        <Label htmlFor="symbols">Symbols (!@#$%^&*)</Label>
+                        <Label htmlFor="symbols">
+                          Symbols (<span className="font-mono">{PASSWORD_SYMBOLS}</span>)
+                        </Label>
                       </div>
                     </div>
                   </div>
@@ -425,7 +410,7 @@ const PasswordGenerator = () => {
                             {getStrengthLabel(strength)}
                           </span>
                         </div>
-                        <Progress value={strength} className="w-full" />
+                        <Progress value={strength} className="w-full" indicatorClassName={getStrengthColor(strength).replace('text-', 'bg-')} />
                       </div>
 
                       <div className="grid grid-cols-2 gap-4 text-sm">
@@ -481,8 +466,14 @@ const PasswordGenerator = () => {
                   </div>
 
                   <div className="text-sm text-muted-foreground">
-                    <p>Using EFF's 7776-word Diceware list for maximum security.</p>
-                    <p>Each word adds ~12.9 bits of entropy.</p>
+                    <p>
+                      Words are drawn uniformly from the EFF Large Wordlist (7,776 words,{' '}
+                      <a href="https://www.eff.org/dice" target="_blank" rel="noopener noreferrer" className="underline">
+                        CC BY 3.0
+                      </a>
+                      ).
+                    </p>
+                    <p>Each word adds ~12.9 bits of entropy. Use 6+ words for important accounts.</p>
                   </div>
 
                   <Button onClick={generatePassphrase} className="w-full">
@@ -527,7 +518,7 @@ const PasswordGenerator = () => {
                             {getStrengthLabel(strength)}
                           </span>
                         </div>
-                        <Progress value={strength} className="w-full" />
+                        <Progress value={strength} className="w-full" indicatorClassName={getStrengthColor(strength).replace('text-', 'bg-')} />
                       </div>
 
                       <div className="grid grid-cols-2 gap-4 text-sm">
@@ -554,14 +545,17 @@ const PasswordGenerator = () => {
                 <CardHeader>
                   <CardTitle>Mnemonic Password</CardTitle>
                   <CardDescription>
-                    Generate memorable passwords using adjective-animal-number format
+                    Generate memorable passwords from three random words, two digits and a symbol
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="text-sm text-muted-foreground">
-                    <p>Format: Adjective + Animal + Number + Symbol</p>
-                    <p>Example: braveTiger42!</p>
-                    <p>Easy to remember but still secure.</p>
+                    <p>Format: three random words (camelCase) + 2 digits + symbol</p>
+                    <p>Example: tulipCopperZebra42!</p>
+                    <p>
+                      About {MNEMONIC_BITS.toFixed(0)} bits of entropy: easier to remember, but only moderate strength.
+                      For important accounts use a 6-word Diceware passphrase or a random password.
+                    </p>
                   </div>
 
                   <Button onClick={generateMnemonic} className="w-full">
@@ -609,7 +603,7 @@ const PasswordGenerator = () => {
                             {getStrengthLabel(strength)}
                           </span>
                         </div>
-                        <Progress value={strength} className="w-full" />
+                        <Progress value={strength} className="w-full" indicatorClassName={getStrengthColor(strength).replace('text-', 'bg-')} />
                       </div>
 
                       <div className="grid grid-cols-2 gap-4 text-sm">

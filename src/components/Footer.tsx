@@ -33,7 +33,7 @@ export const Footer = () => {
               Built for developers. All tools run locally in your browser.
             </p>
             <p className="text-xs text-muted-foreground mt-1">
-              © {new Date().getFullYear()} SecureTools. All rights reserved.
+              {`© ${new Date().getFullYear()} SecureTools. All rights reserved.`}
             </p>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { webcrypto } from 'node:crypto';
 /**
  * Test Setup Configuration
  * 
@@ -19,12 +20,9 @@ Object.defineProperty(global, 'crypto', {
       deriveKey: vi.fn(),
       digest: vi.fn()
     },
-    getRandomValues: vi.fn((arr) => {
-      for (let i = 0; i < arr.length; i++) {
-        arr[i] = Math.floor(Math.random() * 256);
-      }
-      return arr;
-    }),
+    // Real CSPRNG so tests see the full value range of each typed array
+    // (a 0-255 stub hides bugs such as only ever indexing the first 256 words).
+    getRandomValues: vi.fn(<T extends ArrayBufferView>(arr: T): T => webcrypto.getRandomValues(arr as never) as T),
     randomUUID: vi.fn(() => 'mock-uuid-1234')
   }
 });

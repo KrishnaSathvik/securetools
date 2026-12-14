@@ -29,6 +29,13 @@ import { trackTextProcessing, trackInteraction, trackTextEncryption, trackConver
  * - File encryption support
  * - Multiple encryption modes
  */
+/** Wording for non-encryption tabs, so toasts never call encoding "encryption". */
+const TAB_ACTIONS: Record<string, { done: string; forward: string; reverseDone: string; reverse: string }> = {
+  base64: { done: 'Encoded', forward: 'Text encoded to Base64', reverseDone: 'Decoded', reverse: 'Base64 decoded to text' },
+  url: { done: 'Encoded', forward: 'Text URL-encoded', reverseDone: 'Decoded', reverse: 'URL-encoded text decoded' },
+  rot13: { done: 'Transformed', forward: 'ROT13 applied', reverseDone: 'Transformed', reverse: 'ROT13 applied (it is its own inverse)' },
+};
+
 export default function TextEncryptor() {
   const [inputText, setInputText] = useState('');
   const [outputText, setOutputText] = useState('');
@@ -239,8 +246,11 @@ export default function TextEncryptor() {
       trackConversion('text_encrypted', 'Text Encryptor', inputText.length);
       
       toast({
-        title: 'Encryption successful',
-        description: 'Text has been encrypted successfully',
+        title: activeTab === 'aes' ? 'Encryption successful' : `${TAB_ACTIONS[activeTab]?.done ?? 'Done'}`,
+        description:
+          activeTab === 'aes'
+            ? 'Text has been encrypted with AES-256-GCM'
+            : `${TAB_ACTIONS[activeTab]?.forward ?? 'Transformed'} — this is encoding, not encryption; anyone can reverse it`,
       });
     } catch (err) {
       // Never leave a previous result on screen next to an error.
@@ -287,8 +297,9 @@ export default function TextEncryptor() {
       
       setOutputText(result);
       toast({
-        title: 'Decryption successful',
-        description: 'Text has been decrypted successfully',
+        title: activeTab === 'aes' ? 'Decryption successful' : `${TAB_ACTIONS[activeTab]?.reverseDone ?? 'Done'}`,
+        description:
+          activeTab === 'aes' ? 'Text has been decrypted' : `${TAB_ACTIONS[activeTab]?.reverse ?? 'Transformed'}`,
       });
     } catch (err) {
       // Never leave a previous result on screen next to an error.
@@ -341,7 +352,15 @@ export default function TextEncryptor() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <Tabs
+              value={activeTab}
+              onValueChange={(tab) => {
+                setActiveTab(tab);
+                // Status from one method (e.g. an AES error) doesn't apply to another.
+                setError('');
+                setOutputText('');
+              }}
+            >
               <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 h-auto gap-1">
                 <TabsTrigger value="aes" className="text-xs sm:text-sm">AES-GCM encryption</TabsTrigger>
                 <TabsTrigger value="base64" className="text-xs sm:text-sm">Base64 encoding</TabsTrigger>

@@ -60,9 +60,17 @@ const TAB_NOUNS: Record<string, [string, string]> = {
   floats: ['float', 'floats'],
 };
 
+const MAX_COUNT = 1000;
+
 export default function RandomDataGenerator() {
   const [output, setOutput] = useState('');
-  const [count, setCount] = useState(1);
+  const [countInput, setCountInput] = useState('1');
+  const [intMin, setIntMin] = useState('1');
+  const [intMax, setIntMax] = useState('1000000');
+  const [floatMin, setFloatMin] = useState('0');
+  const [floatMax, setFloatMax] = useState('100');
+  const [floatDecimals, setFloatDecimals] = useState('2');
+  const count = Number(countInput);
   const [activeTab, setActiveTab] = useState('strings');
   const [options, setOptions] = useState<GenerationOptions>({
     length: 16,
@@ -158,6 +166,9 @@ export default function RandomDataGenerator() {
 
   const handleGenerate = () => {
     try {
+      if (!Number.isInteger(count) || count < 1 || count > MAX_COUNT) {
+        throw new Error(`Count must be a whole number from 1 to ${MAX_COUNT.toLocaleString()}.`);
+      }
       const results: string[] = [];
       
       switch (activeTab) {
@@ -180,18 +191,33 @@ export default function RandomDataGenerator() {
           break;
           
         case 'numbers':
-          for (let i = 0; i < count; i++) {
-            const min = 1;
-            const max = 1000000;
-            results.push(generateRandomInt(min, max).toString());
+          {
+            const min = Number(intMin);
+            const max = Number(intMax);
+            if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max)) {
+              throw new Error('Minimum and maximum must be whole numbers.');
+            }
+            if (min > max) throw new Error('Minimum must not be greater than maximum.');
+            if (max - min + 1 > 2 ** 32) throw new Error('Range is too large (at most 4,294,967,296 values).');
+            for (let i = 0; i < count; i++) {
+              results.push(generateRandomInt(min, max).toString());
+            }
           }
           break;
           
         case 'floats':
-          for (let i = 0; i < count; i++) {
-            const min = 0;
-            const max = 100;
-            results.push(generateRandomFloat(min, max, 2).toString());
+          {
+            const min = Number(floatMin);
+            const max = Number(floatMax);
+            const decimals = Number(floatDecimals);
+            if (!Number.isFinite(min) || !Number.isFinite(max)) throw new Error('Minimum and maximum must be numbers.');
+            if (min > max) throw new Error('Minimum must not be greater than maximum.');
+            if (!Number.isInteger(decimals) || decimals < 0 || decimals > 10) {
+              throw new Error('Decimal places must be a whole number from 0 to 10.');
+            }
+            for (let i = 0; i < count; i++) {
+              results.push(generateRandomFloat(min, max, decimals).toFixed(decimals));
+            }
           }
           break;
           
@@ -410,18 +436,42 @@ export default function RandomDataGenerator() {
                 <Alert>
                   <AlertCircle className="h-4 w-4" />
                   <AlertDescription>
-                    Random integers are generated between 1 and 1,000,000 using cryptographically secure random values.
+                    Integers are drawn uniformly (no modulo bias) from the range below, inclusive, using the Web Crypto API.
                   </AlertDescription>
                 </Alert>
+                <div className="flex flex-wrap gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="intMin">Minimum</Label>
+                    <Input id="intMin" type="number" step={1} value={intMin} onChange={(e) => setIntMin(e.target.value)} className="w-40" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="intMax">Maximum</Label>
+                    <Input id="intMax" type="number" step={1} value={intMax} onChange={(e) => setIntMax(e.target.value)} className="w-40" />
+                  </div>
+                </div>
               </TabsContent>
               
               <TabsContent value="floats" className="space-y-4">
                 <Alert>
                   <AlertCircle className="h-4 w-4" />
                   <AlertDescription>
-                    Random floats are generated between 0 and 100 with 2 decimal places using cryptographically secure random values.
+                    Floats are generated between the minimum and maximum below using the Web Crypto API, rounded to the chosen decimal places.
                   </AlertDescription>
                 </Alert>
+                <div className="flex flex-wrap gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="floatMin">Minimum</Label>
+                    <Input id="floatMin" type="number" value={floatMin} onChange={(e) => setFloatMin(e.target.value)} className="w-32" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="floatMax">Maximum</Label>
+                    <Input id="floatMax" type="number" value={floatMax} onChange={(e) => setFloatMax(e.target.value)} className="w-32" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="floatDecimals">Decimal places</Label>
+                    <Input id="floatDecimals" type="number" min={0} max={10} step={1} value={floatDecimals} onChange={(e) => setFloatDecimals(e.target.value)} className="w-24" />
+                  </div>
+                </div>
               </TabsContent>
             </Tabs>
             
@@ -431,12 +481,14 @@ export default function RandomDataGenerator() {
                 <Input
                   id="count"
                   type="number"
-                  value={count}
-                  onChange={(e) => setCount(Math.max(1, parseInt(e.target.value) || 1))}
+                  value={countInput}
+                  onChange={(e) => setCountInput(e.target.value)}
                   min={1}
-                  max={1000}
-                  className="w-20"
+                  max={MAX_COUNT}
+                  className="w-24"
+                  aria-describedby="count-help"
                 />
+                <p id="count-help" className="text-xs text-muted-foreground">1 to {MAX_COUNT.toLocaleString()}</p>
               </div>
             </div>
           </CardContent>

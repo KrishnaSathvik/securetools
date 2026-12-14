@@ -34,3 +34,19 @@ describe('estimateEntropy', () => {
     }
   });
 });
+
+describe('passphrases', () => {
+  it('rates a 6-word passphrase at words x log2(7776), not character entropy', () => {
+    const e = estimateEntropy('adult able airport ankle accuse all');
+    expect(e.isPassphrase).toBe(true);
+    expect(e.wordCount).toBe(6);
+    expect(e.bits).toBeGreaterThan(75);
+    expect(e.bits).toBeLessThan(82);
+    expect(e.charsetBits).toBeGreaterThan(200);
+  });
+
+  it('rates short passphrases as modest', () => {
+    expect(estimateEntropy('correct horse battery staple').bits).toBeLessThan(56);
+    expect(estimateEntropy('the cat sat').bits).toBeLessThan(45);
+  });
+});

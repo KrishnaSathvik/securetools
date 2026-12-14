@@ -36,10 +36,6 @@ export const TermsOfService = () => {
     >
       <div className="p-6 max-w-4xl mx-auto">
         <div className="prose prose-gray dark:prose-invert max-w-none">
-          <p className="text-muted-foreground mb-6">
-            <strong>Last updated:</strong> {new Date().toLocaleDateString()}
-          </p>
-
           <section className="mb-8">
             <h2 className="text-2xl font-bold text-foreground mb-4">Agreement to Terms</h2>
             <p className="text-muted-foreground leading-relaxed">
@@ -172,8 +168,7 @@ export const TermsOfService = () => {
             <h2 className="text-2xl font-bold text-foreground mb-4">Changes to Terms</h2>
             <p className="text-muted-foreground leading-relaxed">
               We reserve the right to modify these terms at any time. We will notify users of 
-              any material changes by posting the new terms on this page and updating the 
-              "Last updated" date.
+              any material changes by posting the new terms on this page.
             </p>
           </section>
 

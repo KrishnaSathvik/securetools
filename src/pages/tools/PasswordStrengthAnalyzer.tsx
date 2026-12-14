@@ -189,7 +189,7 @@ export default function PasswordStrengthAnalyzer() {
       suggestions.push('Avoid keyboard patterns like qwerty');
     }
 
-    if (patterns.hasDictionaryWord && !patterns.hasCommonPattern) {
+    if (patterns.hasDictionaryWord && !patterns.hasCommonPattern && !estimate.isPassphrase) {
       score -= 15;
       issues.push('Contains a common dictionary word');
       suggestions.push('Avoid real words and names, even with capitals or symbol swaps (e.g. @ for a)');
@@ -211,6 +211,21 @@ export default function PasswordStrengthAnalyzer() {
     
     // Ensure score is between 0 and 100
     score = Math.max(0, Math.min(100, score));
+
+    // Passphrases are made of words on purpose: character-variety heuristics
+    // don't apply. Score them on the word-based entropy estimate instead.
+    if (estimate.isPassphrase) {
+      score = Math.max(0, Math.min(95, Math.round(entropy * 1.1)));
+      suggestions.length = 0;
+      issues.push(
+        `Passphrase of ${estimate.wordCount} words — rated on ~${Math.log2(7776).toFixed(1)} bits per randomly chosen word`
+      );
+      if (estimate.wordCount < 6) {
+        suggestions.push('Use 6 or more words chosen at random (e.g. with dice or a generator), not a phrase you made up');
+      } else {
+        suggestions.push('Only as strong as the randomness of the word choice — a quote, lyric or sentence is far weaker');
+      }
+    }
 
     // A predictable password can't score well just by mixing character types:
     // cap the score by the pattern-adjusted entropy estimate.
@@ -453,7 +468,11 @@ export default function PasswordStrengthAnalyzer() {
                       </div>
                     </div>
                   </div>
-                  <Progress value={analysis.score} className="h-3" />
+                  <Progress
+                    value={analysis.score}
+                    className="h-3"
+                    indicatorClassName={getStrengthBadgeColor(analysis.strength)}
+                  />
                 </div>
               </CardContent>
             </Card>

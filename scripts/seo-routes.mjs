@@ -22,7 +22,7 @@ const STATIC_ROUTES = [
   { path: '/blog', mustContain: ['SecureTools Blog', 'Start here'] },
   { path: '/faq', mustContain: ['Frequently Asked Questions', 'What is SecureTools'] },
   { path: '/about', mustContain: ['About SecureTools', 'Our Mission', 'Also check', 'ByteToolBox', 'TextCraft'] },
-  { path: '/comparisons', mustContain: ['SecureTools vs Competitors'] },
+  { path: '/comparisons', mustContain: ['SecureTools vs Other Tools', 'Alternatives and When to Use Them'] },
   { path: '/privacy', mustContain: ['Privacy Policy'] },
   { path: '/terms', mustContain: ['Terms of Service'] },
 ];
@@ -136,7 +136,7 @@ export function getRouteMetaList() {
       path: '/comparisons',
       title: 'SecureTools vs Other Security Tools',
       description:
-        'Compare SecureTools with password managers and security utilities on privacy, offline use, and tool breadth.',
+        'How SecureTools compares with password managers, authenticator apps, live header scanners and key generators — and when to use which.',
       keywords: 'security tools comparison',
     },
     {

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { ToolLayout } from '@/components/layouts/ToolLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -52,6 +52,8 @@ export default function TwoFactorAuth() {
   const [qrCodeData, setQrCodeData] = useState('');
   const [showSecret, setShowSecret] = useState(false);
   const [timeLeft, setTimeLeft] = useState(30);
+  const [secretError, setSecretError] = useState('');
+  const initialised = useRef(false);
   const { toast } = useToast();
 
   useSEO({
@@ -67,11 +69,16 @@ export default function TwoFactorAuth() {
     setSecret(generateTotpSecret());
   }, []);
 
-  const generateTOTP = useCallback((secretKey: string) => {
+  // Returns null (and records why) when the secret can't produce a code,
+  // instead of showing a misleading placeholder code.
+  const generateTOTP = useCallback((secretKey: string): string | null => {
     try {
-      return generateTotpCode(secretKey);
-    } catch {
-      return '000000';
+      const code = generateTotpCode(secretKey);
+      setSecretError('');
+      return code;
+    } catch (err) {
+      setSecretError((err as Error).message || 'Invalid secret');
+      return null;
     }
   }, []);
 
@@ -85,18 +92,19 @@ export default function TwoFactorAuth() {
 
   // Update TOTP code every second
   useEffect(() => {
-    if (!secret) return;
+    if (!secret) {
+      setTotpCode(null);
+      setSecretError('');
+      return;
+    }
 
     const updateCode = () => {
       const now = Date.now();
       const period = 30;
       const timeLeft = getTotpTimeRemaining(now);
-      
-      setTotpCode({
-        code: generateTOTP(secret),
-        timeLeft,
-        period
-      });
+      const code = generateTOTP(secret);
+
+      setTotpCode(code ? { code, timeLeft, period } : null);
     };
 
     updateCode();
@@ -105,22 +113,23 @@ export default function TwoFactorAuth() {
     return () => clearInterval(interval);
   }, [secret, generateTOTP]);
 
-  // Generate initial secret and backup codes
+  // Generate an initial secret and backup codes once (a cleared field stays cleared
+  // so users can paste their own secret).
   useEffect(() => {
-    if (!secret) {
-      generateSecret();
-    }
-    if (backupCodes.length === 0) {
-      generateBackupCodesList();
-    }
-  }, [secret, generateSecret, backupCodes.length, generateBackupCodesList]);
+    if (initialised.current) return;
+    initialised.current = true;
+    generateSecret();
+    generateBackupCodesList();
+  }, [generateSecret, generateBackupCodesList]);
 
   // Update QR code data when secret, issuer, or account changes
   useEffect(() => {
-    if (secret) {
+    if (secret && !secretError) {
       setQrCodeData(generateQRCodeData(secret, issuer, account));
+    } else {
+      setQrCodeData('');
     }
-  }, [secret, issuer, account, generateQRCodeData]);
+  }, [secret, secretError, issuer, account, generateQRCodeData]);
 
   const handleCopySecret = () => {
     navigator.clipboard.writeText(secret);
@@ -257,7 +266,9 @@ export default function TwoFactorAuth() {
                   Secret Key
                 </CardTitle>
                 <CardDescription>
-                  This secret key is used to generate TOTP codes. Keep it secure and don't share it.
+                  A new random secret is generated for you. To check codes against a known value, paste an
+                  existing Base32 secret (at least 26 characters / 128 bits). Use test secrets only — never
+                  paste the secret of a real account.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -266,10 +277,13 @@ export default function TwoFactorAuth() {
                   <div className="flex gap-2">
                     <Input
                       value={secret}
-                      onChange={(e) => setSecret(e.target.value)}
+                      onChange={(e) => setSecret(e.target.value.toUpperCase().replace(/[\s=]/g, ''))}
                       type={showSecret ? 'text' : 'password'}
                       className="font-mono"
-                      readOnly
+                      aria-label="Secret key (Base32)"
+                      aria-invalid={!!secretError}
+                      spellCheck={false}
+                      autoComplete="off"
                     />
                     <Button
                       variant="outline"
@@ -293,6 +307,15 @@ export default function TwoFactorAuth() {
                       <RefreshCw className="h-4 w-4" />
                     </Button>
                   </div>
+                  {secretError && (
+                    <Alert variant="destructive">
+                      <AlertCircle className="h-4 w-4" />
+                      <AlertDescription>Can&apos;t generate codes from this secret: {secretError}</AlertDescription>
+                    </Alert>
+                  )}
+                  {!secret && (
+                    <p className="text-sm text-muted-foreground">Paste a Base32 secret, or press the refresh button for a new one.</p>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -304,7 +327,8 @@ export default function TwoFactorAuth() {
                   Current TOTP Code
                 </CardTitle>
                 <CardDescription>
-                  This code changes every 30 seconds. Use it to verify your authenticator app setup.
+                  Changes every 30 seconds. Scan the QR code into your authenticator app (or paste a known
+                  secret above) and compare the codes to verify the setup.
                 </CardDescription>
               </CardHeader>
               <CardContent>

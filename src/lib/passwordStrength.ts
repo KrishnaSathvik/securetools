@@ -9,6 +9,8 @@
  * is a rough lower-bound style estimate, not a guarantee.
  */
 
+import { EFF_LARGE_WORDLIST } from '@/data/effLargeWordlist';
+
 /** Frequently used whole passwords (matched after leet normalization). */
 export const COMMON_PASSWORDS: readonly string[] = [
   'password', 'password1', 'password12', 'password123', 'password1234', 'passw0rd',
@@ -58,8 +60,14 @@ const LEET_MAP: Record<string, string> = {
 const WORD_SET = new Set(COMMON_WORDS.filter((w) => w.length >= 4));
 const COMMON_PASSWORD_SET = new Set(COMMON_PASSWORDS);
 const MAX_WORD_LENGTH = Math.max(...COMMON_WORDS.map((w) => w.length));
+const PASSPHRASE_WORDS = new Set<string>([...EFF_LARGE_WORDLIST, ...COMMON_WORDS]);
+/** Bits for one word picked from a passphrase-sized vocabulary (EFF list: 7,776). */
+const PASSPHRASE_WORD_BITS = Math.log2(EFF_LARGE_WORDLIST.length);
+/** Word-like token not in our lists: assume a ~130k-word vocabulary at most. */
+const UNKNOWN_WORD_MAX_BITS = 17;
+const PASSPHRASE_SEPARATOR = /[\s\-_.,+]+/;
 
-export type SegmentKind = 'word' | 'year' | 'sequence' | 'repeat' | 'random';
+export type SegmentKind = 'word' | 'year' | 'sequence' | 'repeat' | 'random' | 'separator';
 
 export interface Segment {
   kind: SegmentKind;
@@ -76,6 +84,10 @@ export interface EntropyEstimate {
   isCommonPassword: boolean;
   hasDictionaryWord: boolean;
   hasYear: boolean;
+  /** Looks like a multi-word passphrase ("correct horse battery staple"). */
+  isPassphrase: boolean;
+  /** Number of words when isPassphrase. */
+  wordCount: number;
   segments: Segment[];
 }
 
@@ -150,6 +162,50 @@ export function estimateEntropy(password: string): EntropyEstimate {
     COMMON_PASSWORD_SET.has(normalized) ||
     (core.length >= 4 && COMMON_PASSWORD_SET.has(core) && password.length - core.length <= 4);
 
+  // Multi-word passphrase: an attacker guesses whole words, not characters.
+  const tokens = password.split(PASSPHRASE_SEPARATOR).filter(Boolean);
+  const separators = password.match(new RegExp(PASSPHRASE_SEPARATOR.source, 'g')) || [];
+  if (!isCommonPassword && tokens.length >= 3 && separators.length >= tokens.length - 1) {
+    const segments: Segment[] = [];
+    let words = 0;
+    for (const token of tokens) {
+      if (/^[a-zA-Z]+$/.test(token)) {
+        words++;
+        // Known words, and anything that reads like an ordinary word, count as one
+        // pick from a common vocabulary. Only vowel-less / very long letter runs are
+        // treated as (capped) random letters.
+        const lower = token.toLowerCase();
+        const wordLike = PASSPHRASE_WORDS.has(lower) || (lower.length <= 12 && /[aeiouy]/.test(lower));
+        const base = wordLike
+          ? PASSPHRASE_WORD_BITS
+          : Math.min(token.length * Math.log2(26), UNKNOWN_WORD_MAX_BITS);
+        segments.push({ kind: 'word', text: token, bits: base + capitalizationBits(token) });
+      } else {
+        const inner = estimateEntropy(token);
+        segments.push(...inner.segments);
+      }
+    }
+    // Separators: one uniform choice from a handful of common ones, or a few bits if they vary.
+    const distinctSeparators = new Set(separators).size;
+    const separatorBits = distinctSeparators <= 1 ? 2 : 2 + separators.length;
+    segments.push({ kind: 'separator', text: separators.join(''), bits: separatorBits });
+
+    const bits = Math.min(
+      charsetBits,
+      segments.reduce((sum, seg) => sum + seg.bits, 0)
+    );
+    return {
+      charsetBits,
+      bits,
+      isCommonPassword: false,
+      hasDictionaryWord: words > 0,
+      hasYear: segments.some((seg) => seg.kind === 'year'),
+      isPassphrase: words >= 3,
+      wordCount: words,
+      segments,
+    };
+  }
+
   const segments: Segment[] = [];
   let i = 0;
   while (i < password.length) {
@@ -219,6 +275,8 @@ export function estimateEntropy(password: string): EntropyEstimate {
     isCommonPassword,
     hasDictionaryWord: segments.some((s) => s.kind === 'word'),
     hasYear: segments.some((s) => s.kind === 'year'),
+    isPassphrase: false,
+    wordCount: 0,
     segments,
   };
 }

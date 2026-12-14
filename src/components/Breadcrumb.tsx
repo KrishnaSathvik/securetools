@@ -41,7 +41,7 @@ const Breadcrumb = ({ items, className = "" }: BreadcrumbProps) => {
       
       // Look up tool name from tools array, fallback to formatted segment
       const tool = tools.find(t => t.path === currentPath);
-      const label = tool ? tool.full : segment
+      const label = tool ? tool.full : SEGMENT_LABELS[segment] ?? segment
         .split('-')
         .map(word => word.charAt(0).toUpperCase() + word.slice(1))
         .join(' ');
@@ -85,6 +85,14 @@ const Breadcrumb = ({ items, className = "" }: BreadcrumbProps) => {
       ))}
     </nav>
   );
+};
+
+/** Display names for path segments that aren't simple title-case words. */
+const SEGMENT_LABELS: Record<string, string> = {
+  faq: 'FAQ',
+  privacy: 'Privacy Policy',
+  terms: 'Terms of Service',
+  comparisons: 'Compare',
 };
 
 export default Breadcrumb;
