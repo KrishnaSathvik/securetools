@@ -5,7 +5,7 @@ description: Which security headers stop which attacks, safe starting values for
 tool: security-headers-checker
 date: 2025-09-07
 updated: 2026-12-25
-related: browser-security-tools-honestly-explained, generate-api-keys-and-random-tokens-browser
+related: content-security-policy-examples, browser-security-tools-honestly-explained
 ---
 Security headers are instructions a server sends with each page. They tell the browser to refuse things your site never needs, such as being loaded in a frame or running scripts from a stranger. Two of them take a minute, one takes some testing, and one is a small project.
 
@@ -65,6 +65,8 @@ img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 5. When the console stays quiet, rename the header to `Content-Security-Policy`.
 
 `style-src 'unsafe-inline'` is a common compromise. Inline styles can do some harm, but far less than scripts.
+
+For React, Next.js, Google Fonts, Analytics, Stripe and YouTube, copy from the [Content-Security-Policy examples](/blog/content-security-policy-examples).
 
 ## Strict-Transport-Security in steps
 

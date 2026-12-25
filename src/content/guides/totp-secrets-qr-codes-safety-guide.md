@@ -5,7 +5,7 @@ description: A TOTP secret or a photo of its QR code is enough to make your 2FA 
 tool: two-factor-auth
 date: 2026-06-24
 updated: 2026-12-25
-related: two-factor-authentication-guide, password-security-guide
+related: two-factor-authentication-guide, totp-qr-code-otpauth-uri
 ---
 The six digits in your authenticator app expire after 30 seconds. The secret behind them doesn't. Anyone who has the secret, or a picture of the QR code that holds it, can make valid codes until you set up 2FA again.
 
@@ -61,6 +61,8 @@ If you kept the secrets, you can also type each one into the new app by hand.
 5. Check that the recovery email address and phone number are still yours.
 
 ## If you build the sign-in page
+
+[Making the QR code itself](/blog/totp-qr-code-otpauth-uri) has its own guide. To keep the secret safe:
 
 - Show the secret once during setup. Don't display it again on the settings page.
 - Draw the QR code on your own server or in the browser. A QR service on another site would receive every secret in its access log.

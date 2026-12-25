@@ -5,7 +5,7 @@ description: How long a password needs to be, why random beats clever, how to us
 tool: password-generator
 date: 2025-09-07
 updated: 2026-12-25
-related: password-strength-analysis-without-breach-database, two-factor-authentication-guide
+related: diceware-passphrase-guide, password-strength-analysis-without-breach-database
 ---
 Use a different random password for every account, let a password manager remember them, and memorize one long passphrase for the manager. That covers most of what can go wrong. The rest of this guide explains why, and what changes when you store other people's passwords.
 
@@ -29,7 +29,7 @@ What counts is how many equally likely passwords yours was picked from. That is 
 | 12 random characters | 78 | 34 thousand years |
 | 16 random characters | 103 | Longer than the age of the universe |
 | 4 random words | 52 | 5 hours |
-| 6 random words | 78 | 34 thousand years |
+| 6 random words | 78 | 35 thousand years |
 
 The numbers hold only for passwords made by a generator. The [Password Generator](/password-generator) shows them for each password it makes.
 
@@ -37,7 +37,7 @@ The numbers hold only for passwords made by a generator. The [Password Generator
 
 Use **random characters** for everything a password manager fills in for you. Nobody has to type or remember them, so 16 to 20 characters cost nothing.
 
-Use **random words** for the few you type yourself: the password manager, your computer, disk encryption. Six words from the [EFF word list](https://www.eff.org/dice) are strong and can be learned in a few days. Let the generator or a set of dice pick the words. A sentence you like is much weaker than the same number of random words.
+Use **random words** for the few you type yourself: the password manager, your computer, disk encryption. Six words from the [EFF word list](https://www.eff.org/dice) are strong and can be learned in a few days. Let the generator or a set of dice pick the words. A sentence you like is much weaker than the same number of random words. [Diceware passphrases](/blog/diceware-passphrase-guide) shows how, step by step.
 
 ## Setting up a password manager
 

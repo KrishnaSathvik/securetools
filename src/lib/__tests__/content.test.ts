@@ -82,3 +82,16 @@ describe('our own headers', () => {
     expect(findings.filter((f) => f.status !== 'good')).toEqual([]);
   });
 });
+
+describe('policies shown in the CSP guide', () => {
+  it('pass our own checker once they are sent as one line', () => {
+    const { body } = getGuide('content-security-policy-examples')!;
+    const policies = [...body.matchAll(/```text\n([\s\S]*?)```/g)].map(([, text]) => text.replace(/\s+/g, ' ').trim());
+    const next = [...body.matchAll(/^ {4}["`](.+)["`],$/gm)].map(([, part]) => part.replace(/\$\{dev[^}]*\}/, '')).join('; ');
+    expect(next).toContain("frame-ancestors 'none'");
+    for (const policy of [...policies, next]) {
+      const csp = checkHeaders(`Content-Security-Policy: ${policy}`).find((f) => f.name === 'Content-Security-Policy');
+      expect(csp?.status, policy).toBe('good');
+    }
+  });
+});

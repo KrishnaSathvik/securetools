@@ -5,7 +5,7 @@ description: How authenticator apps turn a secret and the time into a 6-digit co
 tool: two-factor-auth
 date: 2025-09-07
 updated: 2026-12-25
-related: totp-secrets-qr-codes-safety-guide, password-security-guide
+related: totp-qr-code-otpauth-uri, totp-secrets-qr-codes-safety-guide
 ---
 An authenticator app and a server share one secret. Each of them combines that secret with the current time and gets the same six digits. Nothing is sent between them, which is why the app works in airplane mode. The method is called TOTP and is described in RFC 6238.
 
@@ -65,7 +65,7 @@ otpauth://totp/Example%20App:user%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=E
 | `issuer` | The service name again, which apps use for grouping |
 | `algorithm`, `digits`, `period` | Left out when they are SHA1, 6 and 30 |
 
-Keep the defaults if you are building this. Several apps ignore the last three settings and show wrong codes without a warning.
+Keep the defaults if you are building this. Several apps ignore the last three settings and show wrong codes without a warning. [How to make a TOTP QR code for your own app](/blog/totp-qr-code-otpauth-uri) has the code and the usual mistakes.
 
 ## Checking a code on the server
 

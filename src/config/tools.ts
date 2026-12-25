@@ -98,6 +98,7 @@ export const TOOLS: ToolConfig[] = [
     ],
     guides: [
       { slug: 'two-factor-authentication-guide', title: 'How TOTP two-factor authentication works, with code' },
+      { slug: 'totp-qr-code-otpauth-uri', title: 'How to make a TOTP QR code for your own app' },
       { slug: 'totp-secrets-qr-codes-safety-guide', title: 'Where to keep TOTP secrets, QR codes and backup codes' },
     ],
   },
@@ -162,6 +163,7 @@ export const TOOLS: ToolConfig[] = [
     ],
     guides: [
       { slug: 'password-security-guide', title: 'How to make and store passwords that hold up' },
+      { slug: 'diceware-passphrase-guide', title: 'Diceware passphrases: how to make one and how many words you need' },
       { slug: 'browser-security-tools-honestly-explained', title: 'Is it safe to use security tools in a browser?' },
     ],
   },
@@ -351,7 +353,10 @@ export const TOOLS: ToolConfig[] = [
           'No. Items marked optional are extra protection that browsers partly give you already. Good headers also don’t fix a hole in the application itself. They limit what someone can do with it.',
       },
     ],
-    guides: [{ slug: 'security-headers-web-applications', title: 'HTTP security headers: what to set and in what order' }],
+    guides: [
+      { slug: 'security-headers-web-applications', title: 'HTTP security headers: what to set and in what order' },
+      { slug: 'content-security-policy-examples', title: 'Content-Security-Policy examples to copy and adapt' },
+    ],
   },
   {
     slug: 'random-data-generator',

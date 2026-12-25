@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New design in black, white and blue, in dark and light. All six tools are on the home page.
 - Removed About, Privacy, Terms, FAQ and Compare, with redirects.
 - 18 guides became 9 fuller ones, with redirects from the merged ones.
+- Three new guides: TOTP QR codes, Content-Security-Policy examples and Diceware passphrases.
 - 2FA Generator: accepts 16-character secrets, spaces, lower case and whole otpauth addresses. Digits, period and hash can be changed.
 - Security Headers Checker: grades headers you paste. The made-up sample results are gone.
 - Password Generator: no longer saves passwords in the browser, and removes the ones saved before.
