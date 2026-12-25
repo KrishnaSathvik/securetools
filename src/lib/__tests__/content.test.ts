@@ -86,7 +86,8 @@ describe('our own headers', () => {
 describe('policies shown in the CSP guide', () => {
   it('pass our own checker once they are sent as one line', () => {
     const { body } = getGuide('content-security-policy-examples')!;
-    const policies = [...body.matchAll(/```text\n([\s\S]*?)```/g)].map(([, text]) => text.replace(/\s+/g, ' ').trim());
+    const policies = [...body.matchAll(/```text\n([\s\S]*?)```/g)].map(([, text]) => text.replace(/\s+/g, ' ').trim()).filter((text) => text.startsWith('default-src'));
+    expect(policies).toHaveLength(1);
     const next = [...body.matchAll(/^ {4}["`](.+)["`],$/gm)].map(([, part]) => part.replace(/\$\{dev[^}]*\}/, '')).join('; ');
     expect(next).toContain("frame-ancestors 'none'");
     for (const policy of [...policies, next]) {

@@ -82,18 +82,42 @@ Next.js also has an experimental `sri` setting that adds checksums to script fil
 
 ## Add these for common services
 
-Add each source to the directive if you already have it. A directive that appears twice counts only once, and the browser ignores the second.
+Each line below names a directive and what to add to it. If your policy has that directive already, put the addresses there. If a directive appears twice, the browser ignores the second.
 
-| Service | Add to your policy |
-|---------|--------------------|
-| Google Fonts | `style-src https://fonts.googleapis.com` and `font-src https://fonts.gstatic.com` |
-| Google Analytics 4 | `script-src https://www.googletagmanager.com`, `img-src https://www.googletagmanager.com https://*.google-analytics.com`, `connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com` |
-| Stripe.js | `script-src https://js.stripe.com https://*.js.stripe.com`, `frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com`, `connect-src https://api.stripe.com` |
-| YouTube video | `frame-src https://www.youtube-nocookie.com`, with the same domain in the embed code |
+**Google Fonts**
 
-The Google and Stripe lists come from their own documentation in December 2026. Both companies change them from time to time, and extras such as ad features or Stripe's address field need more. The usual Analytics snippet also has an inline part, which needs a nonce or a hash.
+```text
+style-src https://fonts.googleapis.com
+font-src https://fonts.gstatic.com
+```
 
-You can drop the first row by putting the font files on your own site. The `@fontsource` packages make that one import.
+You need neither if the font files are on your own site. The `@fontsource` packages make that one import.
+
+**Google Analytics 4**
+
+```text
+script-src https://www.googletagmanager.com
+img-src https://www.googletagmanager.com https://*.google-analytics.com
+connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com
+```
+
+The usual snippet also has an inline part, which needs a nonce or a hash.
+
+**Stripe.js**
+
+```text
+script-src https://js.stripe.com https://*.js.stripe.com
+frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com
+connect-src https://api.stripe.com
+```
+
+**YouTube**, with `www.youtube-nocookie.com` as the domain in the embed code
+
+```text
+frame-src https://www.youtube-nocookie.com
+```
+
+The Google and Stripe lists come from their own documentation in December 2026. Both companies change them from time to time, and extras such as ad features or Stripe's address field need more.
 
 ## When something is blocked
 
