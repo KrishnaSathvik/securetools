@@ -1,6 +1,6 @@
 ---
 title: Encrypt text with AES-GCM in JavaScript, step by step
-seoTitle: "AES-GCM Encryption in JavaScript With a Passphrase (Web Crypto)"
+seoTitle: "AES-GCM Encryption in JavaScript With a Passphrase"
 description: Working Web Crypto code that encrypts text with a passphrase, the exact format the SecureTools Text Encryptor writes, and a Python script that reads it.
 tool: text-encryptor
 date: 2026-06-24

@@ -1,6 +1,6 @@
 ---
 title: How to generate, store and replace API keys
-seoTitle: "How to Generate API Keys Securely, Store Them and Rotate Them"
+seoTitle: "How to Generate API Keys Securely, Store and Rotate Them"
 description: How long an API key should be, code to generate one, why to store only its hash, how to replace keys without downtime, and what to do when one leaks.
 tool: random-data-generator
 date: 2026-06-24
