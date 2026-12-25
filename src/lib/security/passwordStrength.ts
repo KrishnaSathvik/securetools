@@ -22,6 +22,8 @@ export const COMMON_PASSWORDS: readonly string[] = [
   'iloveyou', 'monkey', 'dragon', 'master', 'hello', 'freedom', 'whatever', 'trustno1',
   'sunshine', 'princess', 'football', 'baseball', 'superman', 'batman', 'shadow', 'michael',
   'starwars', 'pokemon', 'computer', 'internet', 'samsung', 'google', 'mustang', 'access',
+  // The two examples from xkcd 936, which are on every attacker's list.
+  'troubador', 'troubadour', 'correcthorsebatterystaple', 'correct horse battery staple',
 ];
 
 /** Common words people build passwords from (lowercase, 4+ letters). */

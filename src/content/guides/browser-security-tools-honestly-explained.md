@@ -43,7 +43,7 @@ A page that sends nothing can still be a risk:
 
 ## Offline alternatives
 
-For anything in the last two rows, use something already on your computer:
+For anything in the last two rows, use the command line. `openssl` and `curl` come with most systems, and `oathtool` is a small install:
 
 ```bash
 openssl rand -hex 32                 # random token

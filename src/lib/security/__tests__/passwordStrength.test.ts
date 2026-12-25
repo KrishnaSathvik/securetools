@@ -50,3 +50,12 @@ describe('passphrases', () => {
     expect(estimateEntropy('the cat sat').bits).toBeLessThan(45);
   });
 });
+
+describe('famous examples', () => {
+  it('knows the two passwords from the comic', () => {
+    for (const pw of ['Tr0ub4dor&3', 'correct horse battery staple', 'correcthorsebatterystaple']) {
+      expect(estimateEntropy(pw).isCommonPassword).toBe(true);
+      expect(estimateEntropy(pw).bits).toBeLessThan(25);
+    }
+  });
+});

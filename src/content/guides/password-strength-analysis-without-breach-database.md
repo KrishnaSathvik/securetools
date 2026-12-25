@@ -19,7 +19,7 @@ bits = length × log2(number of possible characters)
 "Summer2024!"  →  11 × log2(95)  ≈  72 bits
 ```
 
-That would be a good password. But nobody picks those characters at random. It is a common word, a recent year and the most popular symbol at the end. Counted that way, it has about 24 bits, which is around 16 million guesses. A graphics card makes billions a second.
+That would be a good password. But nobody picks those characters at random. It is a common word, a recent year and the most popular symbol at the end. Counted that way, it has about 24 bits, which is around 17 million guesses. A graphics card makes billions a second.
 
 ## How a better check works
 
@@ -28,7 +28,7 @@ The [Password Strength Checker](/password-strength-analyzer) cuts the password i
 | Piece | Example | Cost |
 |-------|---------|------|
 | Common password | `qwerty123` | 12 bits at most for the whole password |
-| Common word | `summer` | About 8 bits, plus 1 for a capital |
+| Common word | `summer` | About 7 bits, plus 1 for a capital |
 | Other dictionary word | `tulip` | About 13 bits |
 | Year | `2024` | About 8 bits |
 | Run | `abcd`, `1234`, `asdf` | A few bits, whatever its length |
@@ -41,7 +41,7 @@ The well-known library zxcvbn, made at Dropbox, works along the same lines. If y
 
 ## Where every estimate falls short
 
-- **Leaks.** `Tr0ub4dor&3` looks solid by any formula. It is also printed in a famous comic, so it is in every word list.
+- **Leaks.** `Tr0ub4dor&3` looks solid by any formula. It is also printed in a famous comic, so attackers have it on their lists. Our checker knows this one, but no checker knows them all.
 - **Reuse.** The rating can't see that you use the password on nine other sites.
 - **You.** A pet's name and a birthday are easy guesses for someone who knows you.
 - **Other languages.** Most checkers know English words only.
@@ -51,9 +51,10 @@ The crack time has a second uncertainty: the site. If passwords are stored with 
 
 ## Checking for leaks without giving the password away
 
-Have I Been Pwned keeps a list of leaked passwords and lets you search it without sending yours. You send the first five characters of its SHA-1 hash, get back several hundred endings, and compare on your own machine:
+Have I Been Pwned keeps a list of leaked passwords and lets you search it without sending yours. You send the first five characters of its SHA-1 hash, get back every leaked ending that belongs to them, and compare on your own machine:
 
 ```bash
+# On a Mac, use shasum in place of sha1sum
 hash=$(printf '%s' 'password123' | sha1sum | tr a-f A-F | cut -c1-40)
 curl -s "https://api.pwnedpasswords.com/range/${hash:0:5}" | grep "${hash:5}"
 ```

@@ -44,7 +44,7 @@ A form on another site posts to yours, and the browser adds the user's cookies. 
 
 ### Intercepted connections
 
-On an open network, the first plain HTTP request can be redirected to a fake site. `Strict-Transport-Security` makes the browser use HTTPS without asking.
+On an open network, the first plain HTTP request can be redirected to a fake site. After one visit over HTTPS, `Strict-Transport-Security` makes the browser use HTTPS without asking.
 
 ### What headers don't do
 
@@ -53,7 +53,7 @@ They don't stop SQL injection, broken access checks or outdated packages. Use pa
 ## Rolling out a Content-Security-Policy
 
 1. Send it as `Content-Security-Policy-Report-Only`. Nothing is blocked, and violations show up in the browser console.
-2. Start with this and add the sources you really use:
+2. Start with this, sent as one line, and add the sources you really use:
 
 ```text
 default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
@@ -77,10 +77,10 @@ Browsers remember this header, so a mistake stays with your visitors for as long
 ```nginx
 add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "DENY" always;
-add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+add_header Strict-Transport-Security "max-age=86400" always;
 ```
 
-An `add_header` inside a `location` block drops all the ones set outside it. This is the most common reason for headers that are missing on some pages.
+Raise `max-age` later, as described above. An `add_header` inside a `location` block drops all the ones set outside it, which is a common reason for headers that are missing on some pages. From nginx 1.29.3 on, `add_header_inherit merge;` keeps both.
 
 **Vercel**, in `vercel.json`
 
@@ -102,8 +102,14 @@ An `add_header` inside a `location` block drops all the ones set outside it. Thi
 
 ```javascript
 import helmet from 'helmet';
-app.use(helmet());
+
+// Helmet's default is a year for all subdomains, so start lower.
+app.use(helmet({
+  strictTransportSecurity: { maxAge: 86400, includeSubDomains: false },
+}));
 ```
+
+Helmet also sends a CSP that blocks inline scripts. Test it before you deploy.
 
 ## Headers to remove
 

@@ -59,6 +59,7 @@ Never store the password itself, and never use a plain SHA-256 or MD5 hash. They
 | bcrypt | Cost of 10 or more. Reads only the first 72 bytes |
 | PBKDF2-SHA-256 | 600,000 iterations |
 
+- Ask for at least 15 characters, or 8 if a second factor is always required. Those are the minimums in NIST's 2025 guidelines.
 - Accept at least 64 characters, and spaces, so that passphrases and password managers work.
 - Don't demand a mix of character types. Check new passwords against a list of leaked ones instead.
 - Allow pasting into the password field.

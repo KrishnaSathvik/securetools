@@ -78,7 +78,7 @@ The math is the easy part. These points decide whether it is safe:
 - **Encrypt stored secrets.** You need the real secret for every check, so it can't be hashed like a password. Keep the encryption key outside the database.
 - **Ask again for important changes.** A new password, email address or 2FA device deserves a fresh code.
 
-Use a maintained library, such as `otplib` for Node.js or `pyotp` for Python, and spend your time on the list above.
+Use a maintained library, such as `otplib` for Node.js or `pyotp` for Python, and spend your time on the list above. Give each user a random secret of 20 bytes, which is 32 Base32 characters. Recent versions of `otplib` refuse secrets under 16 bytes by default, and that includes the 10-byte sample used on this page.
 
 ## When a code is refused
 

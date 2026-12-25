@@ -33,7 +33,7 @@ import secrets
 key = secrets.token_urlsafe(32)
 ```
 
-For test data and local development, the [Random Data Generator](/random-data-generator) gives you up to 1,000 at once. `Math.random()` and Python's `random` module are not suitable. Their output can be predicted after a few values.
+For test data and local development, the [Random Data Generator](/random-data-generator) gives you up to 1,000 at once. `Math.random()` and Python's `random` module are not suitable. Someone who sees enough of their output can work out the rest.
 
 A UUID v4 has 122 random bits, which would be enough. But UUIDs are treated as public identifiers and end up in logs and addresses, so use them for IDs only.
 
@@ -42,7 +42,7 @@ A UUID v4 has 122 random bits, which would be enough. But UUIDs are treated as p
 Make keys look like `myapp_live_n4bQgYhM…`. The prefix costs nothing and helps three times:
 
 - People see at once which service and environment a key belongs to.
-- Secret scanners, such as the one GitHub runs, can find it in a public repository.
+- Secret scanners can be set up to find it in a repository. If you run a service, GitHub's partner program can look for your prefix in every public one.
 - Your server can refuse a test key in production before it looks anything up.
 
 ## If you hand out keys
@@ -80,7 +80,7 @@ Act in this order. Revoking comes first, because public repositories are scanned
 1. **Revoke the key.** If that would stop your service, replace it first and revoke it right after. Deleting the commit doesn't help, since forks and caches keep it.
 2. **Find out what it was used for.** Go through the provider's access log from the moment the key became public. Look for new addresses, unusual hours, exports and newly created keys or users.
 3. **Undo what was changed.** An attacker often adds a second key to get back in.
-4. **Tell the people affected.** If personal data was read, legal deadlines may apply. Under the GDPR it is 72 hours.
+4. **Tell the people affected.** If personal data was read, legal deadlines may apply. Under the GDPR you have 72 hours from noticing to report it to the data protection authority.
 5. **Write down what happened** and close the gap, for example with a secret scanner that runs before each commit.
 
 ## Noticing it early

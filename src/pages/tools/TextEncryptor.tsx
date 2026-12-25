@@ -165,7 +165,7 @@ export default function TextEncryptorPage() {
                   setDirection('forward');
                   setText(EXAMPLES[method]);
                   if (method === 'aes' && !passphrase) {
-                    setPassphrase('correct horse battery staple');
+                    setPassphrase('ounce ferret tidal mossy canon uplift');
                     setShown(true);
                   }
                   reset();

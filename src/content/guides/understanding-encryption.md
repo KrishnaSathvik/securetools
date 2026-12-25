@@ -27,7 +27,7 @@ That string is what HTTP Basic authentication sends with every request. It looks
 
 ## Encryption needs a key
 
-**Symmetric** encryption uses the same key to lock and unlock. It is fast and has no size limit. Files, disks, backups and database fields use it, nearly always with AES.
+**Symmetric** encryption uses the same key to lock and unlock. It is fast and copes with large amounts of data. Files, disks, backups and database fields use it, nearly always with AES.
 
 **Asymmetric** encryption uses a pair: a public key that locks and a private key that unlocks. It is slow and handles only small pieces of data, so in practice it protects a symmetric key that then encrypts the rest. HTTPS, SSH and messaging apps are built this way.
 
@@ -39,7 +39,7 @@ That string is what HTTP Basic authentication sends with every request. It looks
 
 ### The mistake that breaks GCM
 
-GCM needs a nonce, also called an IV: 12 bytes that must never repeat with the same key. If one does repeat, an attacker can work out parts of both messages and forge new ones. Make a new random nonce for each message and store it in front of the ciphertext. It isn't secret.
+GCM needs a nonce, also called an IV: 12 bytes that must never repeat with the same key. If one does repeat, an attacker can work out parts of both messages and forge new ones. Make a new random nonce for each message and store it in front of the ciphertext. It isn't secret. With random nonces, NIST allows at most 2^32 messages, about 4 billion, before you have to change the key.
 
 ## Hashing goes one way
 
