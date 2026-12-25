@@ -69,10 +69,41 @@
     color: hsl(var(--primary-foreground));
   }
 
-  input[type='checkbox'],
-  input[type='radio'],
+  /* Drawn here because browsers fill these with gray. */
+  input[type='checkbox'] {
+    @apply appearance-none rounded border border-control bg-background;
+  }
+  input[type='checkbox']:checked {
+    @apply border-primary bg-primary;
+  }
+  input[type='checkbox']:checked::before {
+    content: '';
+    display: block;
+    width: 0.3rem;
+    height: 0.55rem;
+    margin: 0.05rem auto 0;
+    border: solid hsl(var(--primary-foreground));
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  input[type='checkbox']:disabled {
+    @apply opacity-50;
+  }
+
   input[type='range'] {
-    accent-color: hsl(var(--primary));
+    @apply block appearance-none bg-transparent;
+  }
+  input[type='range']::-webkit-slider-runnable-track {
+    @apply h-1.5 rounded-full border border-control bg-selected;
+  }
+  input[type='range']::-moz-range-track {
+    @apply h-1.5 rounded-full border border-control bg-selected;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    @apply -mt-[7px] h-[18px] w-[18px] appearance-none rounded-full bg-primary;
+  }
+  input[type='range']::-moz-range-thumb {
+    @apply h-[18px] w-[18px] rounded-full border-0 bg-primary;
   }
 }
 

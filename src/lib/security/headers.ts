@@ -96,14 +96,14 @@ const checkCsp = (headers: ParsedHeaders): HeaderFinding => {
   const strict = lower.some((s) => /^'(nonce-|sha(256|384|512)-)/.test(s)) || lower.includes("'strict-dynamic'");
   const problems: string[] = [];
   if (lower.includes("'unsafe-inline'") && !strict) {
-    problems.push('script-src allows ‘unsafe-inline’, so injected inline scripts run. Use a nonce or a hash.');
+    problems.push('script-src allows \'unsafe-inline\', so injected inline scripts run. Use a nonce or a hash.');
   }
-  if (lower.includes("'unsafe-eval'")) problems.push('script-src allows ‘unsafe-eval’, which lets text be run as code.');
+  if (lower.includes("'unsafe-eval'")) problems.push('script-src allows \'unsafe-eval\', which lets text be run as code.');
   if (!lower.includes("'strict-dynamic'") && lower.some((s) => ['*', 'http:', 'https:', 'data:'].includes(s))) {
     problems.push('script-src accepts scripts from any site. List the ones you use.');
   }
-  if (!csp.has('object-src') && !csp.has('default-src')) problems.push('Add object-src ‘none’.');
-  if (!csp.has('base-uri')) problems.push('Add base-uri ‘self’. It isn’t covered by default-src.');
+  if (!csp.has('object-src') && !csp.has('default-src')) problems.push('Add object-src \'none\'.');
+  if (!csp.has('base-uri')) problems.push('Add base-uri \'self\'. It isn’t covered by default-src.');
   if (problems.length) return { name, status: 'improve', value, text: problems.join(' ') };
   return { name, status: 'good', value, text: 'Scripts are limited to sources you listed.' };
 };
@@ -111,7 +111,7 @@ const checkCsp = (headers: ParsedHeaders): HeaderFinding => {
 const checkHsts = (headers: ParsedHeaders): HeaderFinding => {
   const name = 'Strict-Transport-Security';
   const value = headers.get('strict-transport-security')?.[0];
-  const fix = `${name}: max-age=31536000; includeSubDomains`;
+  const fix = `${name}: max-age=31536000`;
   if (!value) {
     return {
       name,
@@ -135,7 +135,7 @@ const checkHsts = (headers: ParsedHeaders): HeaderFinding => {
     };
   }
   if (/preload/i.test(value) && (seconds < 31_536_000 || !/includesubdomains/i.test(value))) {
-    return { name, status: 'improve', value, text: 'preload needs a max-age of at least a year and includeSubDomains.', fix: `${fix}; preload` };
+    return { name, status: 'improve', value, text: 'preload needs a max-age of at least a year and includeSubDomains.', fix: `${fix}; includeSubDomains; preload` };
   }
   return {
     name,

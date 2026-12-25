@@ -312,7 +312,7 @@ export const TOOLS: ToolConfig[] = [
       items: [
         {
           term: 'Content-Security-Policy',
-          text: 'Whether scripts are limited at all, and whether ‘unsafe-inline’, ‘unsafe-eval’ or a wildcard undoes the limit. A nonce or hash next to ‘unsafe-inline’ is fine, because browsers then ignore the weaker one.',
+          text: 'Whether scripts are limited at all, and whether \'unsafe-inline\', \'unsafe-eval\' or a wildcard undoes the limit. A nonce or hash next to \'unsafe-inline\' is fine, because browsers then ignore the weaker one.',
         },
         {
           term: 'Strict-Transport-Security',
