@@ -1,53 +1,24 @@
-import { Moon, Sun } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { useTheme } from "@/components/ThemeProvider"
+import { Moon, Sun } from 'lucide-react';
 
-/**
- * ThemeToggle - A button component for switching between dark and light themes
- * 
- * Features:
- * - Animated icon transition between sun (light) and moon (dark) icons
- * - Integrates with ThemeProvider for theme state management
- * - Accessible button with proper ARIA labels
- * - Smooth icon rotation animations
- * - Responsive hover states
- * 
- * @example
- * ```tsx
- * // Basic usage - typically placed in navigation or header
- * <ThemeToggle />
- * 
- * // The component automatically:
- * // - Shows sun icon in dark mode, moon icon in light mode
- * // - Toggles between light and dark themes
- * // - Provides smooth icon transition animations
- * ```
- * 
- * Accessibility:
- * - Screen reader friendly with descriptive labels
- * - Keyboard navigation support
- * - Focus indicators for keyboard users
- * 
- * Animation Details:
- * - Icons rotate during theme transitions
- * - Scale animations for smooth visual feedback
- * - CSS transitions for smooth theme switching
- * 
- * @returns JSX button element with theme toggle functionality
- */
-export function ThemeToggle() {
-  const { theme, setTheme } = useTheme()
+/** Same key as the script in index.html that sets the theme before the first paint. */
+export const THEME_KEY = 'securetools-ui-theme';
+
+/** Dark is the default. The `light` class on <html> switches the colors in index.css. */
+export const ThemeToggle = () => {
+  const toggle = () => {
+    const light = document.documentElement.classList.toggle('light');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#ffffff' : '#000000');
+    try {
+      localStorage.setItem(THEME_KEY, light ? 'light' : 'dark');
+    } catch {
+      // Storage can be blocked. The theme then lasts until the page is closed.
+    }
+  };
 
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-      className="hover:bg-secondary"
-    >
-      <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-      <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-      <span className="sr-only">Toggle theme</span>
-    </Button>
-  )
-}
+    <button type="button" onClick={toggle} className="btn btn-quiet w-9 px-0" aria-label="Switch between light and dark">
+      <Sun className="h-[1.125rem] w-[1.125rem] [.light_&]:hidden" aria-hidden="true" />
+      <Moon className="hidden h-[1.125rem] w-[1.125rem] [.light_&]:block" aria-hidden="true" />
+    </button>
+  );
+};

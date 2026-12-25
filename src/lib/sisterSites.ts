@@ -16,6 +16,6 @@ export const SISTER_SITES: SisterSite[] = [
     name: 'TextCraft',
     url: 'https://www.textcraft.dev/',
     blurb: 'Fast browser tools for counting, cleaning, converting, comparing, and organizing text.',
-    shortLabel: 'Text processing',
+    shortLabel: 'Text tools',
   },
 ];

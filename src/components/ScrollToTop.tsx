@@ -1,15 +1,19 @@
-import { useLayoutEffect } from 'react';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { dismissAllToasts } from '@/hooks/use-toast';
 
-export function ScrollToTop() {
+/** Reset scroll position on every client-side route change. */
+export const ScrollToTop = () => {
   const { pathname } = useLocation();
 
-  useLayoutEffect(() => {
+  useEffect(() => {
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+  }, []);
+
+  useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    // A toast from the previous page (e.g. "Password copied") shouldn't follow you around.
-    dismissAllToasts();
   }, [pathname]);
 
   return null;
-}
+};

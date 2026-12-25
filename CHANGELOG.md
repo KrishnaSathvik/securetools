@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-25
+- Every page is written as finished HTML at build time. Unknown addresses return a real 404.
+- New design in black, white and blue, in dark and light. All six tools are on the home page.
+- Removed About, Privacy, Terms, FAQ and Compare, with redirects.
+- 18 guides became 9 fuller ones, with redirects from the merged ones.
+- 2FA Generator: accepts 16-character secrets, spaces, lower case and whole otpauth addresses. Digits, period and hash can be changed.
+- Security Headers Checker: grades headers you paste. The made-up sample results are gone.
+- Password Generator: no longer saves passwords in the browser, and removes the ones saved before.
+- Password Strength Checker: recognizes words that are run together, and rates on the same scale as the generator.
+- Text Encryptor: separate random salt and 600,000 PBKDF2 rounds. Text encrypted before still opens. Long texts no longer fail.
+- Replaced Google Analytics with Vercel Web Analytics. Password length and strength are no longer sent anywhere.
+- Added a Content-Security-Policy and other security headers.
+
 ### Added
 - Comprehensive GitHub README with badges and documentation
 - MIT License file

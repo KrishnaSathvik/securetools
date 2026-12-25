@@ -1,82 +1,48 @@
 {
-  "version": 2,
-  "buildCommand": "npm run vercel-build",
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [
-    {
-      "source": "/((?!api/|assets/|.*\\..*).*)",
-      "destination": "/index.html"
-    }
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/(about|privacy|terms|faq)", "destination": "/", "permanent": true },
+    { "source": "/comparisons", "destination": "/blog/browser-security-tools-honestly-explained", "permanent": true },
+    { "source": "/blog/privacy-protection-data-minimization", "destination": "/blog/browser-security-tools-honestly-explained", "permanent": true },
+    { "source": "/blog/security-headers-checker-demo-explained", "destination": "/blog/security-headers-web-applications", "permanent": true },
+    { "source": "/blog/web-application-security-vulnerabilities", "destination": "/blog/security-headers-web-applications", "permanent": true },
+    { "source": "/blog/secure-coding-defensive-programming", "destination": "/blog/security-headers-web-applications", "permanent": true },
+    { "source": "/blog/secure-development-best-practices", "destination": "/blog/security-headers-web-applications", "permanent": true },
+    { "source": "/blog/security-testing-automated", "destination": "/blog/security-headers-web-applications", "permanent": true },
+    { "source": "/blog/api-security-authentication", "destination": "/blog/generate-api-keys-and-random-tokens-browser", "permanent": true },
+    { "source": "/blog/incident-response-management", "destination": "/blog/generate-api-keys-and-random-tokens-browser", "permanent": true },
+    { "source": "/blog/security-monitoring-threat-detection", "destination": "/blog/generate-api-keys-and-random-tokens-browser", "permanent": true }
   ],
   "headers": [
     {
-      "source": "/sw.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        },
-        {
-          "key": "Content-Type",
-          "value": "application/javascript; charset=utf-8"
-        },
-        {
-          "key": "Service-Worker-Allowed",
-          "value": "/"
-        }
-      ]
-    },
-    {
-      "source": "/llms.txt",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/plain; charset=utf-8"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400"
-        }
-      ]
-    },
-    {
-      "source": "/robots.txt",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/plain; charset=utf-8"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400"
-        }
-      ]
-    },
-    {
       "source": "/(.*)",
       "headers": [
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
-        {
-          "key": "X-XSS-Protection",
-          "value": "1; mode=block"
-        }
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'sha256-93Y/rIrkLtt4ExMrX3NDw32P7gOIZUlxpvaFKLlXZ68='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }]
+    },
+    {
+      "source": "/(llms|robots).txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=86400" }
       ]
     },
     {
       "source": "/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
   ]
 }

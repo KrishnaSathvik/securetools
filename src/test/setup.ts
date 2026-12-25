@@ -1,33 +1,7 @@
-import { webcrypto } from 'node:crypto';
-/**
- * Test Setup Configuration
- * 
- * This file sets up the testing environment for Vitest
- * and configures necessary mocks and utilities.
- */
+import '@testing-library/jest-dom'
+import { afterAll, afterEach, beforeAll, vi } from 'vitest'
 
-import '@testing-library/jest-dom';
-import { vi } from 'vitest';
-
-// Mock Web Crypto API for testing
-Object.defineProperty(global, 'crypto', {
-  value: {
-    subtle: {
-      encrypt: vi.fn(),
-      decrypt: vi.fn(),
-      generateKey: vi.fn(),
-      importKey: vi.fn(),
-      deriveKey: vi.fn(),
-      digest: vi.fn()
-    },
-    // Real CSPRNG so tests see the full value range of each typed array
-    // (a 0-255 stub hides bugs such as only ever indexing the first 256 words).
-    getRandomValues: vi.fn(<T extends ArrayBufferView>(arr: T): T => webcrypto.getRandomValues(arr as never) as T),
-    randomUUID: vi.fn(() => 'mock-uuid-1234')
-  }
-});
-
-// Mock window.matchMedia
+// Mock matchMedia for responsive components
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn().mockImplementation(query => ({
@@ -40,38 +14,105 @@ Object.defineProperty(window, 'matchMedia', {
     removeEventListener: vi.fn(),
     dispatchEvent: vi.fn(),
   })),
-});
+})
 
-// Mock IntersectionObserver
-global.IntersectionObserver = vi.fn().mockImplementation(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}));
+// Mock localStorage
+const localStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+}
+Object.defineProperty(window, 'localStorage', {
+  value: localStorageMock,
+  writable: true,
+})
+
+// Mock sessionStorage
+const sessionStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+}
+Object.defineProperty(window, 'sessionStorage', {
+  value: sessionStorageMock,
+  writable: true,
+})
+
+// Mock Clipboard API
+Object.defineProperty(navigator, 'clipboard', {
+  value: {
+    writeText: vi.fn().mockResolvedValue(undefined),
+    readText: vi.fn().mockResolvedValue(''),
+  },
+  writable: true,
+  configurable: true,
+})
 
 // Mock ResizeObserver
 global.ResizeObserver = vi.fn().mockImplementation(() => ({
   observe: vi.fn(),
   unobserve: vi.fn(),
   disconnect: vi.fn(),
-}));
+}))
 
-// Mock performance API
-Object.defineProperty(global, 'performance', {
-  value: {
-    now: vi.fn(() => Date.now()),
-    getEntriesByType: vi.fn(() => []),
-    mark: vi.fn(),
-    measure: vi.fn(),
-  },
-});
+// Mock IntersectionObserver
+global.IntersectionObserver = vi.fn().mockImplementation(() => ({
+  observe: vi.fn(),
+  unobserve: vi.fn(),
+  disconnect: vi.fn(),
+}))
+
+// Mock window.scrollTo
+Object.defineProperty(window, 'scrollTo', {
+  value: vi.fn(),
+  writable: true,
+})
+
+// Mock window.getComputedStyle
+Object.defineProperty(window, 'getComputedStyle', {
+  value: () => ({
+    getPropertyValue: vi.fn(),
+  }),
+  writable: true,
+})
 
 // Mock console methods to reduce noise in tests
-global.console = {
-  ...console,
-  log: vi.fn(),
-  debug: vi.fn(),
-  info: vi.fn(),
-  warn: vi.fn(),
-  error: vi.fn(),
-};
+const originalConsoleError = console.error
+const originalConsoleWarn = console.warn
+
+beforeAll(() => {
+  console.error = (...args: unknown[]) => {
+    if (
+      typeof args[0] === 'string' &&
+      args[0].includes('Warning: ReactDOM.render is no longer supported')
+    ) {
+      return
+    }
+    originalConsoleError.call(console, ...args)
+  }
+  
+  console.warn = (...args: unknown[]) => {
+    if (
+      typeof args[0] === 'string' &&
+      (args[0].includes('componentWillReceiveProps') ||
+       args[0].includes('componentWillMount'))
+    ) {
+      return
+    }
+    originalConsoleWarn.call(console, ...args)
+  }
+})
+
+afterAll(() => {
+  console.error = originalConsoleError
+  console.warn = originalConsoleWarn
+})
+
+// Clean up after each test
+afterEach(() => {
+  vi.clearAllMocks()
+  localStorageMock.clear()
+  sessionStorageMock.clear()
+})
