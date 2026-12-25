@@ -1,6 +1,5 @@
 import { Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import { Analytics } from '@vercel/analytics/react';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { ScrollToTop } from '@/components/ScrollToTop';
@@ -26,7 +25,6 @@ const App = () => (
       </Suspense>
     </main>
     <Footer />
-    <Analytics />
   </div>
 );
 

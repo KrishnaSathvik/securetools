@@ -55,7 +55,7 @@ When you change a guide, set its `updated` date. For the home and tool pages, ch
 
 ## Visitor numbers
 
-Page views are counted with [Vercel Web Analytics](https://vercel.com/docs/analytics), which doesn't use cookies. It has to be switched on once in the Vercel project, under Analytics.
+The site has no analytics and sets no cookies.
 
 ## Word list
 

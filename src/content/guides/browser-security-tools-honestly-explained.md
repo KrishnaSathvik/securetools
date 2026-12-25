@@ -18,7 +18,7 @@ It depends on whether the page does the work itself or sends your input to a ser
 
 There is an even simpler test. Load the page, switch off your network connection and use the tool. If it still works, the work is done on your device.
 
-Every tool on this site passes both. The page counts visits without cookies and records which page was opened, and nothing you type is part of that.
+Every tool on this site passes both.
 
 ## What can still go wrong
 

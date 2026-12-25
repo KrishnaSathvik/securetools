@@ -20,8 +20,6 @@ export interface ToolConfig {
   name: string;
   /** H1 of the tool page, when it says more than the name. */
   heading?: string;
-  /** Before / after sample shown on the home page tile. */
-  sample: { input: string[]; output: string[] };
   /** One line under the name on the home page and the H1 on the tool page. */
   summary: string;
   seoTitle: string;
@@ -38,7 +36,6 @@ export const TOOLS: ToolConfig[] = [
     path: '/two-factor-auth',
     name: '2FA Generator',
     heading: '2FA Generator: TOTP codes and QR codes',
-    sample: { input: ['JBSW Y3DP', 'EHPK 3PXP'], output: ['492 039'] },
     summary: 'Turn a secret key into live TOTP codes and a QR code for any authenticator app.',
     seoTitle: '2FA Generator: TOTP Codes, Secret Keys and QR Codes Online',
     seoDescription:
@@ -108,7 +105,6 @@ export const TOOLS: ToolConfig[] = [
     slug: 'password-generator',
     path: '/password-generator',
     name: 'Password Generator',
-    sample: { input: ['6 words'], output: ['ounce-ferret-tidal-', 'mossy-canon-uplift'] },
     summary: 'Make random passwords and passphrases, and see how long they would take to crack.',
     seoTitle: 'Password and Passphrase Generator With Entropy and Crack Time',
     seoDescription:
@@ -173,7 +169,6 @@ export const TOOLS: ToolConfig[] = [
     slug: 'password-strength-analyzer',
     path: '/password-strength-analyzer',
     name: 'Password Strength Checker',
-    sample: { input: ['Summer2024!'], output: ['Very weak:', 'word + year'] },
     summary: 'Find out how guessable a password is, and why. It looks for words, years and patterns.',
     seoTitle: 'Password Strength Checker: Entropy, Patterns and Crack Time',
     seoDescription:
@@ -237,7 +232,6 @@ export const TOOLS: ToolConfig[] = [
     slug: 'text-encryptor',
     path: '/text-encryptor',
     name: 'Text Encryptor',
-    sample: { input: ['Meet at 7'], output: ['ST2.gT4vW1xq…'] },
     summary: 'Encrypt text with a passphrase, or convert it to and from Base64, URL encoding and ROT13.',
     seoTitle: 'Encrypt and Decrypt Text Online With AES-256-GCM',
     seoDescription:
@@ -302,7 +296,6 @@ export const TOOLS: ToolConfig[] = [
     slug: 'security-headers-checker',
     path: '/security-headers-checker',
     name: 'Security Headers Checker',
-    sample: { input: ['max-age=86400'], output: ['Improve:', '1 day is short'] },
     summary: 'Paste a site’s response headers to see which security headers are missing or weak.',
     seoTitle: 'Security Headers Checker: Test CSP, HSTS and Cookie Flags',
     seoDescription:
@@ -364,7 +357,6 @@ export const TOOLS: ToolConfig[] = [
     slug: 'random-data-generator',
     path: '/random-data-generator',
     name: 'Random Data Generator',
-    sample: { input: ['UUID'], output: ['3f2a9c1e-8b47-4d', '6a-9e05-c1d27b…'] },
     summary: 'Make random strings, tokens, UUIDs, bytes and numbers, up to 1,000 at a time.',
     seoTitle: 'Random String, Token and UUID Generator (Up to 1,000 at Once)',
     seoDescription:
@@ -429,3 +421,19 @@ export const getTool = (slug: string): ToolConfig => {
   if (!tool) throw new Error(`Unknown tool: ${slug}`);
   return tool;
 };
+
+const ALL_GUIDES: GuideLink[] = TOOLS.flatMap((tool) => tool.guides);
+
+export const GUIDE_COUNT = ALL_GUIDES.length;
+
+/** The guides shown on the home page. The guides page lists all of them. */
+export const HOME_GUIDES = [
+  { slug: 'two-factor-authentication-guide', summary: 'From secret key to six digits, and how to check codes on a server.' },
+  { slug: 'password-security-guide', summary: 'How long is long enough, and how to hash the ones you store.' },
+  { slug: 'security-headers-web-applications', summary: 'Safe starting values for nginx, Vercel and Express.' },
+  { slug: 'generate-api-keys-and-random-tokens-browser', summary: 'Code to make one, and what to do when a key leaks.' },
+].map((pick) => {
+  const guide = ALL_GUIDES.find((g) => g.slug === pick.slug);
+  if (!guide) throw new Error(`Unknown home page guide "${pick.slug}"`);
+  return { ...guide, summary: pick.summary };
+});

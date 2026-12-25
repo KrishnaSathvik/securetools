@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Password Generator: no longer saves passwords in the browser, and removes the ones saved before.
 - Password Strength Checker: recognizes words that are run together, and rates on the same scale as the generator.
 - Text Encryptor: separate random salt and 600,000 PBKDF2 rounds. Text encrypted before still opens. Long texts no longer fail.
-- Replaced Google Analytics with Vercel Web Analytics. Password length and strength are no longer sent anywhere.
+- Removed Google Analytics. Password length and strength are no longer sent anywhere.
 - Added a Content-Security-Policy and other security headers.
 
 ### Added
